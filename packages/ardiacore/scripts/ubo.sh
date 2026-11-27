@@ -6,7 +6,7 @@ vendor="$(cd "$(dirname "$0")/.." && pwd)/vendor"
 UBO_VERSION="1.77.2"
 UBO_SHA256="636cfa6c640b29ab7251b765225d6c0f580bd9fe830d1319005ea7093cf4303c"
 UBO_KEY="MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAv1MPdIgJjIsN4Y0N/20GDNPfN4J//aknk5dsH8Y1LBxSnz3Jp/BT187Gub5cv6lee5CUVDmVBa3Yiqow8GMna5KwX+ZP+yc1pt/ewzyNxm2BzoQPgWz+1DgZaahz56/szi1EEtWVYxd3wNxFN4wPDqwV6aqlnV4R3RnxlF1ocw1kDgJ+8BxR1EY+MB+H8bymdef+xB3TNifBZIVmZt81cC3UMOG6KWRTU1wtIXsW+ZqSv5zaeFHLkjG4MPB7EfcMGrvO80ElJBZZLdrTmYOL4uUPsz2Wy6GiPWzpDmzzI9RfsZm11sLiJo63blcPF0Cz3sM0wQfxJPPcQuqkZDReswIDAQAB"
-UBO_PATCH="34"
+UBO_PATCH="35"
 ubo="$vendor/ubo"
 stamp="$UBO_VERSION-$UBO_PATCH"
 installed() { [ -f "$ubo/.version" ] && [ "$(cat "$ubo/.version")" = "$stamp" ]; }
@@ -543,6 +543,14 @@ for name in MORE_LISTS:
         sys.exit(f"ubo.sh: assets.json no longer has the list {name}")
     assets[name].pop("off", None)
 json.dump(assets, open(path, "w"), indent="\t")
+# uBO replaces its list catalogue with the one it downloads, then unselects every list that was a default in the old
+# catalogue and isn't in the new one. The same lists are therefore made defaults in each catalogue as it arrives.
+patch("js/assets.js",
+      "        newDict = JSON.parse(json);\n",
+      "        newDict = JSON.parse(json);\n"
+      "        for ( const ardKey of " + json.dumps(MORE_LISTS) + " ) {\n"
+      "            if ( newDict[ardKey] instanceof Object ) { delete newDict[ardKey].off; }\n"
+      "        }\n")
 PY
   [ -d "$ubo/ext" ] && mv "$ubo/ext" "$ubo/ext.old"
   mv "$ubo/ext.new" "$ubo/ext"

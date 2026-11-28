@@ -14,6 +14,7 @@ import { isOrganizeId, shownOrganizeContext, sideBySide, splitCandidates, type O
 import { renameProfile } from "../profiles/profileMenu";
 import { isPluginAction, runPluginAction } from "../plugins/commands";
 import { consentToken } from "../telemetry/client";
+import { isSnippetAction, runSnippet } from "./snippets";
 
 const store = () => useBrowser.getState();
 
@@ -59,6 +60,7 @@ const RUN_ORGANIZE: Record<OrganizeId, (c: OrganizeContext) => void | Promise<vo
 
 export function runBarAction(id: string, windowId: string) {
   const consent = consentToken();
+  if (isSnippetAction(id)) return runSnippet(id, windowId);
   if (isPluginAction(id)) return void runPluginAction(id, windowId);
   if (isOrganizeId(id)) {
     const c = shownOrganizeContext(id, windowId);

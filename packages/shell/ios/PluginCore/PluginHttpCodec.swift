@@ -254,7 +254,7 @@ struct PluginHttpParser {
   private func framingFor(_ head: PluginHttpResponse) throws -> Framing {
     if method == "HEAD" || head.status == 204 || head.status == 304 { return .none }
     if let coding = head.values("content-encoding").joined(separator: ",").lowercased().split(separator: ",").map({ $0.trimmingCharacters(in: .whitespaces) }).first(where: { !$0.isEmpty && $0 != "identity" }) {
-      throw FolderRefusal(reason: "the answer is compressed (\(coding)), which Ardia doesn't decode")
+      throw FolderRefusal(reason: "the answer is compressed (\(coding)), which Ard 2 doesn't decode")
     }
     let codings = head.values("transfer-encoding").joined(separator: ",").lowercased().split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     if !codings.isEmpty { return codings.last == "chunked" ? .chunked : .close }

@@ -39,8 +39,8 @@ test("the warning asks only on Windows, with the setting on, and never on a hidd
 
 test("the warning uses the Mac's words and its don't-ask-again", () => {
   const mac = readFileSync(new URL("../../../../../packages/shell/ios/QuitFlow.swift", import.meta.url), "utf8");
-  assert.match(mac, /Are you sure you want to quit \\\(ProcessInfo\.processInfo\.processName\)\?/);
-  assert.equal(QUIT_WARNING.title, "Are you sure you want to quit Ardia?");
+  assert.match(mac, /Are you sure you want to quit \\\(ShellApp\.displayName\)\?/);
+  assert.equal(QUIT_WARNING.title, "Are you sure you want to quit Ard 2?");
   assert.ok(mac.includes(`"${QUIT_WARNING.message}"`));
   assert.ok(mac.includes(`addButton(withTitle: "${QUIT_WARNING.confirmTitle}")`));
   assert.ok(mac.includes(`"${QUIT_WARNING.suppression.replace("’", "'")}"`));

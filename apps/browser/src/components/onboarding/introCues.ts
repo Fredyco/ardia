@@ -1,6 +1,7 @@
 import type { IntroMusicCues } from "../../state/onboarding/onboarding";
 
-export const WORDMARK = "Ardia";
+// A no-break space: each character is drawn in its own box, and a plain space alone in a box collapses to nothing on the web intro.
+export const WORDMARK = "Ard\u00a02";
 export const LETTER = 0.52;
 export const TAGLINE = 0.6;
 export const EXIT = 0.65;

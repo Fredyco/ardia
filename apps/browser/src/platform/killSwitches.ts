@@ -146,7 +146,12 @@ let fetchedThisLaunch = false;
 
 type RefreshResult = "updated" | "failed" | "already";
 
+// Fork gate: this copy never fetches the upstream project's switches file (ardia.dev/switches.json).
+// With this false, refreshSwitches makes no request; switches keep their built-in defaults and launch overrides.
+const FORK_FETCHES_SWITCHES: boolean = false;
+
 export async function refreshSwitches(fetchFn: typeof fetch = fetch): Promise<RefreshResult> {
+  if (!FORK_FETCHES_SWITCHES) return "already";
   if (fetchedThisLaunch) return "already";
   fetchedThisLaunch = true;
   if (!loaded) load();

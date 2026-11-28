@@ -162,7 +162,7 @@ export function folderMoveMessage(result: FolderMoveResult, label: string, previ
     case "unreadable":
       return "The current sync folder can’t be read, so its files can’t be copied. Choose the folder that holds them now.";
     case "notWritable":
-      return "Ardia can’t write to that folder. Choose another one.";
+      return "Ard 2 can’t write to that folder. Choose another one.";
     case "busy":
       return "Sync is busy. Try again in a moment.";
     case "locked":

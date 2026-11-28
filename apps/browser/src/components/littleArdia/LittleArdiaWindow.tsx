@@ -189,7 +189,7 @@ function LittleArdiaBar() {
       field={tab ? <PageField tab={tab} windowId={windowId} hidden={panelOpen} /> : null}
       buttons={[
         { icon: copied ? "checkmark" : "link", disabled: !tab?.url, tooltip: `Copy Link (${keyText("⇧⌘C")})`, onPress: copy },
-        { icon: "arrow.up.left.and.arrow.down.right", tooltip: `Open in Ardia (${keyText("⌘O")})`, onPress: () => openInMainWindow(windowId) },
+        { icon: "arrow.up.left.and.arrow.down.right", tooltip: `Open in Ard 2 (${keyText("⌘O")})`, onPress: () => openInMainWindow(windowId) },
       ]}
       trailing={[
         ...(switcherShown ? [<ProfileButton key="profile" windowId={windowId} />] : []),

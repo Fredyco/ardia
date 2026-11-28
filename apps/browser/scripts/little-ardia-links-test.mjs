@@ -8,7 +8,7 @@ const args = process.argv.slice(2);
 const appArg = args.find((a) => !a.startsWith("--"));
 if (!appArg) {
   console.error("usage: node little-ardia-links-test.mjs <Debug Ardia.app> [--only=<name,name>]");
-  console.error("Sends real GURL Apple Events to a hidden instance's pid (warm) and launches it with a link (cold), with Settings › General › Open links from other apps in Little Ardia off and on, and checks where each link opens.");
+  console.error("Sends real GURL Apple Events to a hidden instance's pid (warm) and launches it with a link (cold), with Settings › General › Open links from other apps in Little Ard off and on, and checks where each link opens.");
   process.exit(2);
 }
 const app = resolve(appArg);

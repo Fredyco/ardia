@@ -69,7 +69,7 @@ public enum ShellScripting {
     if !Thread.isMainThread { NSLog("Ardia: an Apple event is being handled off the main thread") }
     #endif
     guard ShellEvents.isAttached(.scriptCommand) else {
-      NSScriptCommand.current()?.setError("Ardia isn't ready yet.")
+      NSScriptCommand.current()?.setError("Ard 2 isn't ready yet.")
       return nil
     }
     seq += 1
@@ -93,7 +93,7 @@ public enum ShellScripting {
     request["id"] = id
     ShellEvents.send(.scriptCommand, request)
     DispatchQueue.main.asyncAfter(deadline: .now() + 20) {
-      reply(id, result: nil, error: "Ardia didn't respond in time.")
+      reply(id, result: nil, error: "Ard 2 didn't respond in time.")
     }
     return nil
   }

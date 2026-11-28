@@ -5,16 +5,16 @@ import CoreImage
 import Foundation
 
 public enum RecoveryKit {
-  public static let pdfName = "Ardia Recovery Kit.pdf"
-  public static let textName = "Ardia Recovery Kit.txt"
+  public static let pdfName = "Ard 2 Recovery Kit.pdf"
+  public static let textName = "Ard 2 Recovery Kit.txt"
 
   static let intro = "If you don’t have access to the Mac on which you first turned on sync, you can still get your synced data on another Mac:"
   static let steps = [
-    "Open Ardia › Settings › General › Sync, and choose the same sync folder.",
+    "Open Ard 2 › Settings › General › Sync, and choose the same sync folder.",
     "Click Enter Recovery Phrase.",
     "Paste the 24 words below.",
   ]
-  static let warning = "Keep this kit somewhere safe, like a password manager or a printed copy. Anyone with these words and your sync folder can read your synced data. Ardia can’t recover the words for you: there’s no server and no other copy."
+  static let warning = "Keep this kit somewhere safe, like a password manager or a printed copy. Anyone with these words and your sync folder can read your synced data. Ard 2 can’t recover the words for you: there’s no server and no other copy."
 
   static func createdDate(_ created: Date) -> String {
     let formatter = DateFormatter()
@@ -26,7 +26,7 @@ public enum RecoveryKit {
 
   public static func text(words: [String], created: Date, device: String) -> String {
     let date = createdDate(created)
-    var lines = ["Ardia Recovery Kit", "Created \(date) on \(device)", "", intro, ""]
+    var lines = ["Ard 2 Recovery Kit", "Created \(date) on \(device)", "", intro, ""]
     lines += steps.enumerated().map { "\($0 + 1). \($1)" }
     lines += ["", "Recovery phrase:", ""]
     lines += words.enumerated().map { String(format: "%2d. %@", $0 + 1, $1) }
@@ -51,7 +51,7 @@ public enum RecoveryKit {
     let data = NSMutableData()
     var box = CGRect(x: 0, y: 0, width: 612, height: 792)
     guard let consumer = CGDataConsumer(data: data as CFMutableData),
-          let context = CGContext(consumer: consumer, mediaBox: &box, [kCGPDFContextTitle as String: "Ardia Recovery Kit"] as CFDictionary)
+          let context = CGContext(consumer: consumer, mediaBox: &box, [kCGPDFContextTitle as String: "Ard 2 Recovery Kit"] as CFDictionary)
     else { return Data() }
     context.beginPDFPage(nil)
     let previous = NSGraphicsContext.current
@@ -81,7 +81,7 @@ public enum RecoveryKit {
       y += height + spacing
     }
 
-    text("Ardia Recovery Kit", .boldSystemFont(ofSize: 26), ink, spacing: 4)
+    text("Ard 2 Recovery Kit", .boldSystemFont(ofSize: 26), ink, spacing: 4)
     let date = createdDate(created)
     text("Created \(date) on \(device)", .systemFont(ofSize: 12), grey, spacing: 26)
     text(intro, .systemFont(ofSize: 13), ink, spacing: 10)

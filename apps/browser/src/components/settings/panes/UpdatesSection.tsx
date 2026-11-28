@@ -12,8 +12,8 @@ import { UI_LOCALE } from "../../../lib/uiLocale";
 import { Group, Row, SectionHeader } from "../Form";
 import { setting } from "../settingsIndex";
 
-const APP = "Ardia";
-const REPOSITORY = "https://github.com/ardia-browser/ardia";
+const APP = "Ard 2";
+const REPOSITORY = "https://github.com/Fredyco/ardia";
 
 export function UpdatesSection() {
   const [state, reload] = useResource(updater);

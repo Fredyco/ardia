@@ -16,6 +16,7 @@ import { SiteControlsPanel } from "../site/SiteControls";
 import { SITE_PANEL } from "../site/SiteControlsParts";
 import { ZOOM_POPOVER_WIDTH, ZoomPanel } from "../site/ZoomControls";
 import { HIDDEN_ELEMENTS_WIDTH, HiddenElementsPanel } from "../site/HiddenElements";
+import { SITE_STYLE_WIDTH, SiteStylePanel } from "../site/SiteStyle";
 import { SelectionPopover } from "../site/SelectionPopover";
 import { SharePicker } from "../media/SharePicker";
 import { CastPicker } from "../media/CastPicker";
@@ -119,17 +120,19 @@ function usePageOverlays(tabId: string, windowId: string, historyMenuShown: bool
 const historyMenuAt = (anchor: PageAnchor, paneWidth: number) => (direction: -1 | 1) =>
   historyMenuLeft(anchor, underButton(direction < 0 ? anchor.toolbar?.back ?? 0 : anchor.toolbar?.forward ?? 0), paneWidth, HISTORY_MENU_WIDTH);
 
-const SITE_PANELS = ["siteControls", "zoom", "hiddenElements"] as const;
+const SITE_PANELS = ["siteControls", "zoom", "hiddenElements", "siteStyle"] as const;
 
 function sitePanels(tabId: string, panel: (kind: (typeof SITE_PANELS)[number]) => PanelPresence | null, place: (panelWidth: number) => { left: number; top: number }) {
   const siteControls = panel("siteControls");
   const zoom = panel("zoom");
   const hiddenElements = panel("hiddenElements");
+  const siteStyle = panel("siteStyle");
   return (
     <>
       {siteControls && <SiteControlsPanel tabId={tabId} {...place(SITE_PANEL.width)} {...siteControls} />}
       {zoom && <ZoomPanel tabId={tabId} {...place(ZOOM_POPOVER_WIDTH)} {...zoom} />}
       {hiddenElements && <HiddenElementsPanel tabId={tabId} {...place(HIDDEN_ELEMENTS_WIDTH)} {...hiddenElements} />}
+      {siteStyle && <SiteStylePanel tabId={tabId} {...place(SITE_STYLE_WIDTH)} {...siteStyle} />}
     </>
   );
 }

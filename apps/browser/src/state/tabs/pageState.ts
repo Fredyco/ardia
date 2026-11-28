@@ -65,7 +65,7 @@ const IDLE_PAGE: PageState = {
   newTabShown: null,
 };
 
-export type PagePopover = "siteControls" | "popups" | "zoom" | "hiddenElements";
+export type PagePopover = "siteControls" | "popups" | "zoom" | "hiddenElements" | "siteStyle";
 
 type Store = {
   pages: Record<string, PageState>;

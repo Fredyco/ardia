@@ -26,6 +26,7 @@ import { openSettings, openSiteSettings } from "../../state/settings/settingsWin
 import { noteSiteControls } from "../../state/telemetry/usage";
 import { copyPageUrl } from "../../state/site/selection";
 import { copyPagePicture } from "../../state/site/pagePicture";
+import { siteStyleHost, siteStyleOf } from "../../state/site/siteStyles";
 import { clearSiteDataAfterConfirm, setSiteBlocking, siteOrigin } from "../../state/site/reloadMenu";
 import { canShare, shareTab } from "../../state/site/share";
 import { ActionTile, gridColumns, MoreButton, SettingRow, SITE_PANEL, TileRow } from "./SiteControlsParts";
@@ -65,6 +66,8 @@ export function SiteControlsPanel({
   const blocked = usePage(tabId, (p) => p.blocked);
   const unreadCounts = useSettings((s) => s.showUnreadCounts);
   const unreadHidden = useSettings((s) => isUnreadSiteHidden(s, tab?.url ?? ""));
+  const styleHost = siteStyleHost(tab?.url);
+  const styled = useSettings((s) => siteStyleOf(s.siteStyles, styleHost) !== null);
   const developerMode = useDeveloperMode(tab?.url ?? "");
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [featured, setFeatured] = useState<Set<SiteSettingType> | null>(null);
@@ -263,6 +266,15 @@ export function SiteControlsPanel({
                   close();
                   void startHidingElement(tabId);
                 }}
+              />
+            ) : null}
+            {styleHost && !privatePage ? (
+              <SettingRow
+                icon="paintbrush"
+                title="Style This Site…"
+                value={styled ? "Custom CSS on this site" : "No custom CSS"}
+                on={styled}
+                onPress={() => setPopover(tabId, "siteStyle")}
               />
             ) : null}
             {engineChoice && switchable ? <SettingRow icon={ENGINE_SYMBOLS[pageEngine]} title="Opens in" value={opensIn} on={!!engineRule} onPress={() => void pickEngine()} /> : null}

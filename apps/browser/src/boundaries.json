@@ -10,7 +10,8 @@
   "native": "the browser's own native layer, relaying OS input",
   "import": "a file or browser profile the user chose to import",
   "update": "a release manifest, its signature and the package the browser downloaded for the self-updater, trusted only once the release key's signature verifies",
-  "release-list": "GitHub's public API, read unauthenticated by the Android app: the repo's android-v release tags and each release's details, which anyone on the network path or a GitHub outage could make malformed"
+  "release-list": "GitHub's public API, read unauthenticated by the Android app: the repo's android-v release tags and each release's details, which anyone on the network path or a GitHub outage could make malformed",
+  "feed": "an RSS or Atom document from an https address the user typed for a live folder, written by whoever runs that site"
  },
  "customEvents": {
   "ardia:media-element": "Page-world shim names a media element for the isolated world to track; only an HTMLMediaElement is taken, and only its own playback state is read",
@@ -2771,6 +2772,17 @@
     "packages/phone/android/src/main/java/com/ardia/phone/AppUpdateInstaller.kt#install",
     "packages/phone/android/src/main/java/com/ardia/phone/AppUpdateInstaller.kt#report",
     "packages/phone/android/src/main/java/com/ardia/phone/AppUpdateHandoff.kt#noteInstallRequest"
+   ],
+   "detected": false
+  },
+  {
+   "id": "live-feed:parseFeed",
+   "source": "feed",
+   "guard": "The answer is cut at 512 KB; titles become plain text of at most 200 characters; a link is kept only as a parsed absolute http or https URL of at most 1,000 characters; at most 20 entries",
+   "checks": [
+    "apps/browser/src/state/live/feed.ts#parseFeed",
+    "apps/browser/src/state/live/feed.ts#webLink",
+    "apps/browser/src/state/live/feed.ts#requestText"
    ],
    "detected": false
   }

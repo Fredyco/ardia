@@ -32,12 +32,12 @@ const fetchingWith = new Map<string, string>();
 const followUps = new Map<string, () => boolean>();
 const passGuards = new Map<string, () => boolean>();
 const always = () => true;
-const settingsOf = (folder: LiveFolder | undefined) => (folder ? JSON.stringify([folder.sources, folder.filters], sortedKeys) : "");
+const settingsOf = (folder: LiveFolder | undefined) => (folder ? JSON.stringify([folder.sources, folder.filters, folder.feedUrl ?? null], sortedKeys) : "");
 const fetchedSources = new Map<string, Set<LiveSourceId>>();
 const sharedFetches = new Map<string, Promise<LiveItem[]>>();
 
 function fetchSource(source: LiveSourceId, folder: LiveFolder, interactive: boolean): Promise<LiveItem[]> {
-  const key = JSON.stringify([source, live().accounts[source]?.connectedAt ?? null, folder.filters]);
+  const key = JSON.stringify([source, live().accounts[source]?.connectedAt ?? null, folder.filters, folder.feedUrl ?? null]);
   const running = sharedFetches.get(key);
   noteLiveSourceFetch(!!running);
   if (running) return running;

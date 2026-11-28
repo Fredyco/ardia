@@ -2,12 +2,14 @@ import { cleanUrl, markdownLink } from "@ardia/core";
 import { copyAddress, copyLink } from "../../platform/clipboard";
 import { prompt } from "../../platform/dialogs";
 import { showMenu, type MenuItem } from "../../platform/menus";
+import { showToast } from "../app/toasts";
 import { closeTab } from "../browser/actions";
 import { calendarConnected, connectCalendar, setCalendarHidden, useCalendar } from "../live/calendar";
 import { deleteLiveFolder, liveTabAway, manualRefresh, newLiveFolder, openLiveItem, refreshFolder, returnLiveTab } from "../live/engine";
 import { ALERT_LEADS, nowBadgeEvent } from "../live/meetings";
+import { FEED_SYMBOL, feedAddress, feedHost } from "../live/feed";
 import { SOURCES } from "../live/sources";
-import { dismissNowBadge, live, markRead, markUnread, setRepoHidden, updateCalendarSettings, updateFolder } from "../live/store";
+import { createFolder, dismissNowBadge, live, markRead, markUnread, setRepoHidden, updateCalendarSettings, updateFolder } from "../live/store";
 import { folderRepos, setShowNewRepos, showAllRepos } from "../live/repoFilter";
 import { noteLiveFolderColorPick, noteLiveFolderWarningResolve, noteLiveRepoMenuPick } from "../telemetry/liveHides";
 import { consentToken } from "../telemetry/client";
@@ -31,13 +33,39 @@ export function newLiveFolderMenuItem(): MenuItem {
     children: [
       { id: "live:pullRequests", title: "Pull Requests", symbol: "arrow.triangle.pull" },
       { id: "live:documents", title: "Documents", symbol: "doc.text" },
+      { id: "live:feed", title: "RSS / Atom Feed…", symbol: FEED_SYMBOL },
     ],
   };
+}
+
+async function askFeedAddress(windowId: string, current = ""): Promise<string | null> {
+  const typed = await prompt({ title: "RSS / Atom Feed", value: current, placeholder: "Feed address (https)", confirmTitle: current ? "Save" : "Add", windowId });
+  if (typed === null || !typed.trim()) return null;
+  const address = feedAddress(typed);
+  if (!address) showToast(windowId, "That isn't a feed address", "A feed needs a secure (https) web address.", { icon: "exclamationmark.triangle", key: "feedAddress" });
+  return address;
+}
+
+async function newFeedFolder(windowId: string) {
+  const address = await askFeedAddress(windowId);
+  const w = useBrowser.getState().windows[windowId];
+  if (!address || !w || w.kind === "private") return;
+  const id = createFolder(w.profileId, "documents", ["rss"]);
+  updateFolder(id, { name: feedHost(address) || "Feed", feedUrl: address });
+  void refreshFolder(id, true);
+}
+
+async function changeFeedAddress(windowId: string, folderId: string) {
+  const address = await askFeedAddress(windowId, live().folders[folderId]?.feedUrl ?? "");
+  if (!address || !live().folders[folderId] || live().folders[folderId]!.feedUrl === address) return;
+  updateFolder(folderId, { feedUrl: address });
+  void refreshFolder(folderId, true);
 }
 
 export function runNewLiveFolder(windowId: string, choice: string): boolean {
   if (choice === "live:pullRequests") newLiveFolder(windowId, "pullRequests");
   else if (choice === "live:documents") newLiveFolder(windowId, "documents");
+  else if (choice === "live:feed") void newFeedFolder(windowId);
   else return false;
   return true;
 }
@@ -118,7 +146,7 @@ export function liveFolderMenuItems(folderId: string): MenuItem[] {
     ],
     [
       ...filters,
-      {
+      folder.sources.includes("rss") ? { id: "feedAddress", title: "Feed Address…", symbol: FEED_SYMBOL } : {
         id: "sources",
         title: "Sources",
         symbol: pr ? "arrow.triangle.pull" : "doc.text",
@@ -177,6 +205,7 @@ function resolveWarning(windowId: string, folderId: string, consent: ConsentToke
   const error = live().status[folderId]?.error;
   if (!error) return;
   noteLiveFolderWarningResolve(consent);
+  if (error.source === "rss") return void changeFeedAddress(windowId, folderId);
   fixLiveFolderError(windowId, error);
 }
 
@@ -196,6 +225,7 @@ export async function openLiveFolderMenu(windowId: string, folderId: string) {
   const option = FOLDER_OPTIONS.find((key) => choice === `option:${key}`);
   if (choice === FIX_ERROR_CHOICE) resolveWarning(windowId, folderId, consent);
   else if (choice === "refresh") void manualRefresh(folderId);
+  else if (choice === "feedAddress") void changeFeedAddress(windowId, folderId);
   else if (option) updateFolder(folderId, { [option]: !folder[option] });
   else if (choice.startsWith("filter:")) {
     const key = choice.slice(7) as "authored" | "reviewRequests";

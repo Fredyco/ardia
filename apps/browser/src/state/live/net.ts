@@ -71,7 +71,7 @@ export const bearer = (token: Secret) => `Bearer ${reveal(token)}`;
 
 export type LiveToken = Secret<"oauthToken" | "apiToken">;
 
-const TOKEN_KIND = { github: "oauthToken", bitbucket: "apiToken", notion: "apiToken", confluence: "apiToken", gdrive: "oauthToken" } as const satisfies Record<LiveSourceId, LiveToken["kind"]>;
+const TOKEN_KIND = { github: "oauthToken", bitbucket: "apiToken", notion: "apiToken", confluence: "apiToken", gdrive: "oauthToken", rss: "apiToken" } as const satisfies Record<LiveSourceId, LiveToken["kind"]>;
 
 const account = (source: LiveSourceId) => (mock ? `mock:${source}` : source);
 export const getSecret = (source: LiveSourceId): Promise<LiveToken | null> => keychainGetSecret(account(source), TOKEN_KIND[source]);

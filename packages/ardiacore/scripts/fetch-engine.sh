@@ -141,7 +141,12 @@ if [ ! -f "$dest/.complete" ]; then
   rm -rf "$tmp" && mkdir -p "$tmp"
   trap 'rm -rf "$tmp"' EXIT
   echo "downloading the engine from $version ($url)" >&2
-  curl -fL --retry 3 --progress-bar -o "$tmp/$file" "$url" || die "couldn't download $url"
+  # Personal fork: the same file is mirrored in this fork's own releases, so a build survives the original going away.
+  mirror="https://github.com/${ARDIACORE_MIRROR_REPO:-Fredyco/ardia}/releases/download/$(release_tag "$version")/$file"
+  curl -fL --retry 3 --progress-bar -o "$tmp/$file" "$url" || {
+    echo "couldn't download $url; trying the mirror ($mirror)" >&2
+    curl -fL --retry 3 --progress-bar -o "$tmp/$file" "$mirror" || die "couldn't download $url or $mirror"
+  }
   [ "$(shasum -a 256 "$tmp/$file" | awk '{ print $1 }')" = "$sha" ] || die "$file doesn't match its SHA-256 in prebuilt-engines.tsv"
   tar -xJf "$tmp/$file" -C "$tmp" || die "couldn't unpack $file"
   [ -f "$tmp/$name.framework/Versions/Current/$name" ] || die "$file holds no $name.framework"

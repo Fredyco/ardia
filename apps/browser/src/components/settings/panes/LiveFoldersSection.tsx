@@ -13,7 +13,7 @@ import { Group, Row, SectionHeader } from "../Form";
 import { ConnectAccountSheet } from "./ConnectAccountSheet";
 import { consentToken } from "../../../state/telemetry/client";
 
-const ACCOUNTS: LiveSourceId[] = ["github", "bitbucket", "notion", "confluence", "gdrive"];
+const ACCOUNTS: Exclude<LiveSourceId, "rss">[] = ["github", "bitbucket", "notion", "confluence", "gdrive"];
 
 const PR_OPTIONS = {
   groupStacks: { title: "Group stacked pull requests", description: "Pull requests based on each other's branches sit together under one row." },
@@ -88,7 +88,7 @@ function connectedAs(id: LiveSourceId, account: LiveAccount): string {
   return id === "github" || id === "gdrive" ? `${account.name} (${account.login})` : account.name;
 }
 
-function AccountRow({ id }: { id: LiveSourceId }) {
+function AccountRow({ id }: { id: Exclude<LiveSourceId, "rss"> }) {
   const account = useLive((s) => s.accounts[id]);
   const source = SOURCES[id];
   return (

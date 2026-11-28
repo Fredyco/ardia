@@ -33,6 +33,40 @@ export async function setSiteBlocking(tab: Pick<Tab, "id" | "windowId">, host: s
   return allowed;
 }
 
+const RELOADS_BEFORE_OFFER = 3;
+const RELOAD_WINDOW_MS = 20_000;
+const RELOADS_KEPT = 64;
+const NOT_WORKING_TOAST = "pageNotWorking";
+const recentReloads = new Map<string, { host: string; at: number[] }>();
+const offeredHosts = new Set<string>();
+
+export function noteUserReload(tabId: string, now = Date.now()) {
+  const tab = currentTab(tabId);
+  const origin = tab ? siteOrigin(tab.url) : null;
+  if (!tab || !origin) return void recentReloads.delete(tabId);
+  const host = new URL(origin).hostname;
+  if (offeredHosts.has(host)) return;
+  const before = recentReloads.get(tabId);
+  const at = [...(before?.host === host ? before.at : []), now].filter((time) => now - time <= RELOAD_WINDOW_MS);
+  if (at.length < RELOADS_BEFORE_OFFER) {
+    if (recentReloads.size >= RELOADS_KEPT) recentReloads.clear();
+    return void recentReloads.set(tabId, { host, at });
+  }
+  recentReloads.delete(tabId);
+  void offerToAllowAds(tab, host);
+}
+
+async function offerToAllowAds(tab: Pick<Tab, "id" | "windowId">, host: string) {
+  const [state, allowed] = await Promise.all([getContentBlocker().catch(() => null), isContentBlockerAllowed(host).catch(() => true)]);
+  if (!state?.enabled || allowed || offeredHosts.has(host)) return;
+  offeredHosts.add(host);
+  showToast(tab.windowId, "Page not working?", "Ads and trackers are blocked here.", {
+    icon: "shield.lefthalf.filled",
+    key: NOT_WORKING_TOAST,
+    action: { title: "Allow on This Site", run: () => void setSiteBlocking(tab, host, false) },
+  });
+}
+
 export async function clearSiteDataAfterConfirm(tab: Pick<Tab, "id" | "windowId" | "profileId">, origin: string): Promise<number | null> {
   const host = new URL(origin).hostname;
   const { confirmed } = await confirm({
@@ -75,6 +109,7 @@ export async function showReloadMenu(tabId: string) {
     if (blocker === "offInSettings") return openSettings("general");
     return void setSiteBlocking(tab, host, blocker === "off");
   }
+  if (choice === "reload" || choice === "forceReload") noteUserReload(tabId);
   if (choice === "reload") return void withLivePage(tabId, (page) => page.reload());
   if (choice === "forceReload") return void withLivePage(tabId, (page) => page.forceReload());
   if (choice === "clearData") return void clearSiteDataAfterConfirm(tab, origin);

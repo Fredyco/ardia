@@ -15,7 +15,7 @@ import { openModeFor, openUrl } from "../../state/bookmarks/actions";
 import type { ToolbarPalette } from "../ui/toolbarColors";
 import { withShortcut } from "../../state/commands/commandShortcuts";
 import { GLYPH, HISTORY_BUTTON_MOTION, NAV_GLYPH, RELOAD_BUTTON_MOTION, SYMBOL_BOX } from "./tokens";
-import { showReloadMenu } from "../../state/site/reloadMenu";
+import { noteUserReload, showReloadMenu } from "../../state/site/reloadMenu";
 import { useStableHandler } from "./useStableHandler";
 
 const ICON_CENTER = { width: GLYPH, height: GLYPH, alignItems: "center" as const, justifyContent: "center" as const };
@@ -146,6 +146,7 @@ export const ReloadButton = memo(function ReloadButton({
     onFocus();
     if (loading) return void webviews.get(tab.id)?.stopLoading();
     if (m.metaKey) return void newTab(tab.windowId, { url: tab.url, background: true, openerId: tab.id });
+    noteUserReload(tab.id);
     void withLivePage(tab.id, (page) => (m.shiftKey ? page.forceReload() : page.reload()));
   });
   const onContextMenu = useStableHandler(() => {

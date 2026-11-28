@@ -54,6 +54,7 @@ import { requestAutofill } from "../site/autofill";
 import { copyPageUrl, copySelectedTabUrls, jumpToSelection } from "../site/selection";
 import { shareTab } from "../site/share";
 import { copyPagePicture } from "../site/pagePicture";
+import { noteUserReload } from "../site/reloadMenu";
 import { groupOf } from "../pins/tabGrouping";
 import { noteUrlCopied } from "../telemetry/urlCopies";
 import { newWindowProfile, originalProfile } from "../windows/small";
@@ -247,9 +248,9 @@ export function runCommand({ command, arg, windowId: given }: CommandEvent, { st
     case "findPrevious":
       return page ? findStep(page.id, command === "findPrevious") : undefined;
     case "reload":
-      return void (tabId && withLivePage(tabId, (page) => page.reload()));
     case "forceReload":
-      return void (tabId && withLivePage(tabId, (page) => page.forceReload()));
+      if (tabId && user) noteUserReload(tabId);
+      return void (tabId && withLivePage(tabId, (page) => (command === "forceReload" ? page.forceReload() : page.reload())));
     case "toggleTabLayout":
       return switchTabLayout(windowId);
     case "setTabLayout": {

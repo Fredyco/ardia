@@ -254,7 +254,7 @@ function ScreenRecordingNeeded() {
   return (
     <View style={NOTICE}>
       <Text size="small" tone="textSecondary">
-        To share a window or your entire screen, turn on Ard 2 in System Settings › Privacy & Security › Screen Recording, then quit and reopen Ard 2.
+        To share a window or your entire screen, turn on Ard in System Settings › Privacy & Security › Screen Recording, then quit and reopen Ard.
       </Text>
       <View {...hoverProps}>
         <Pressable accessibilityRole="button" accessibilityLabel="Open System Settings" onPress={() => void askForScreenRecording()}>

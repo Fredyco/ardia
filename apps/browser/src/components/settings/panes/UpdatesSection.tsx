@@ -12,7 +12,7 @@ import { UI_LOCALE } from "../../../lib/uiLocale";
 import { Group, Row, SectionHeader } from "../Form";
 import { setting } from "../settingsIndex";
 
-const APP = "Ard 2";
+const APP = "Ard";
 const REPOSITORY = "https://github.com/Fredyco/ardia";
 
 export function UpdatesSection() {

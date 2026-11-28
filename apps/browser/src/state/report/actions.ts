@@ -34,7 +34,7 @@ export const FEEDBACK_URL = "https://ardia.dev/api/feedback";
 // Fork gate: this copy never uploads a problem report to the upstream project's server (FEEDBACK_URL).
 // With this false, Send stops with NOT_SENT_MESSAGE before anything is built or posted; the draft is kept.
 const FORK_UPLOADS_REPORTS: boolean = false;
-const NOT_SENT_MESSAGE = "This copy of Ard 2 doesn't send reports.";
+const NOT_SENT_MESSAGE = "This copy of Ard doesn't send reports.";
 const POST_TIMEOUT_MS = 30_000;
 
 const feedbackEndpoint = () => feedbackURLOverride() ?? FEEDBACK_URL;

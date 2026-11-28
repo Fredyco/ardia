@@ -506,7 +506,7 @@ void ConfigureWindow(NSWindow *window) {
   if (!NSEqualRects(window.frame, frame)) [window setFrame:frame display:NO];
   window.titlebarAppearsTransparent = YES;
   window.titleVisibility = NSWindowTitleHidden;
-  window.title = @"Ard 2";
+  window.title = @"Ard";
   [ArdiaChromeWindowHost setInterfaceMinSize:NSMakeSize(500, 460) ofWindow:window];
   window.backgroundColor = WindowColor();
   window.releasedWhenClosed = NO;

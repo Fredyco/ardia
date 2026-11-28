@@ -13,7 +13,7 @@ final class BrowserWindow: NSWindow {
     )
     titlebarAppearsTransparent = true
     titleVisibility = .hidden
-    title = "Ard 2"
+    title = "Ard"
     ArdiaChromeWindowHost.setInterfaceMinSize(NSSize(width: 720, height: 460), of: self)
     isReleasedWhenClosed = false
     backgroundColor = NSColor(name: nil) { appearance in

@@ -32,7 +32,7 @@ export function PinnedTabsStep() {
   return (
     <StepLayout
       title="Keep your favorite apps handy"
-      subtitle="Pin the apps you use most. They stay put when you open Ard 2."
+      subtitle="Pin the apps you use most. They stay put when you open Ard."
       actions={
         <StepActions
           continueTitle={selected.length ? `Pin ${selected.length} ${selected.length === 1 ? "Tab" : "Tabs"}` : "Continue"}

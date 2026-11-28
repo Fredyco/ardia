@@ -16,7 +16,7 @@ export function SafariBody({ flow }: { flow: ImportFlow }) {
   if (fullDiskAccess)
     return (
       <>
-        <Title title="Import from Safari" subtitle={`Ard 2 can read Safari directly. Bring your bookmarks, history, Reading List, open tabs and sign-ins into ${APP}.`} />
+        <Title title="Import from Safari" subtitle={`Ard can read Safari directly. Bring your bookmarks, history, Reading List, open tabs and sign-ins into ${APP}.`} />
         <View style={{ flexDirection: "row", alignItems: "center", gap: space.l }}>
           {source?.iconPath ? <Image source={{ uri: `file://${source.iconPath}` }} style={{ width: importLayout.safariIcon, height: importLayout.safariIcon }} /> : null}
           <View style={{ flex: 1 }}>
@@ -37,7 +37,7 @@ export function SafariBody({ flow }: { flow: ImportFlow }) {
     );
   return (
     <>
-      <Title title="Give Ard 2 access to Safari" subtitle={`To import Safari's bookmarks, history and tabs directly, ${APP} needs Full Disk Access.`} />
+      <Title title="Give Ard access to Safari" subtitle={`To import Safari's bookmarks, history and tabs directly, ${APP} needs Full Disk Access.`} />
       <FullDiskAccessSteps onOpen={openFullDiskAccessSettings} onRecheck={() => void recheckAccess()} />
       <SectionHeader title="Or import everything (including passwords) from an export file:" />
       <View style={{ gap: space.s, marginBottom: space.l }}>

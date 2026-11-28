@@ -85,7 +85,7 @@ export function SourceStep() {
   return (
     <StepLayout
       title="Where are you coming from?"
-      subtitle="Ard 2 sets itself up the way you're used to."
+      subtitle="Ard sets itself up the way you're used to."
       actions={
         <>
           <StepActions disabled={!source} onContinue={done} onSkip={skip} />

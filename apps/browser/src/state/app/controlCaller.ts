@@ -30,8 +30,8 @@ export function parseControlCaller(raw: unknown): ControlCaller | null {
 type ControlLine = { lead: string; name: string; rest: string };
 
 export function controlLine(caller: ControlCaller | null): ControlLine {
-  if (!caller) return { lead: "A program", name: "", rest: " is controlling Ard 2" };
-  return { lead: "", name: caller.name, rest: " is controlling Ard 2" };
+  if (!caller) return { lead: "A program", name: "", rest: " is controlling Ard" };
+  return { lead: "", name: caller.name, rest: " is controlling Ard" };
 }
 
 export const controlLineText = ({ lead, name, rest }: ControlLine) => `${lead}${name}${rest}`;

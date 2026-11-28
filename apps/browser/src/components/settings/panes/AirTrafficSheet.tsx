@@ -61,7 +61,7 @@ const KIND_OPTIONS: Option<LinkCondition["kind"]>[] = [
   { value: "equals", title: "Links to exactly" },
 ];
 
-const UNSAVED = "Ard 2 couldn't save the rule. Your changes are still here; try again.";
+const UNSAVED = "Ard couldn't save the rule. Your changes are still here; try again.";
 
 const conditionText = (when: LinkCondition | undefined) =>
   !when || when.kind === "any" ? "" : when.kind === "site" ? when.host : when.kind === "pattern" ? when.pattern : when.text;
@@ -118,7 +118,7 @@ export function RuleSheet({ rule }: { rule?: AirTrafficRule }) {
       if (!updateAirTrafficRule(rule.id, draft)) return setError(UNSAVED);
     } else {
       const added = tryAddAirTrafficRule(draft);
-      if ("refused" in added) return setError(added.refused === "full" ? "That's the most rules Ard 2 keeps. Remove one first." : UNSAVED);
+      if ("refused" in added) return setError(added.refused === "full" ? "That's the most rules Ard keeps. Remove one first." : UNSAVED);
     }
     closeSettingsSheet();
   };

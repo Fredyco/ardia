@@ -227,7 +227,7 @@ test("a fallback or Little Ardia choice the person made stays, and the done scre
   S().updateSettings({ cleanUpInactiveTabsAfterMinutes: 12 * 60 });
   await runImport(new Set(["tabs", "linkRules", "archive"]));
   assert.equal(S().settings.cleanUpInactiveTabsAfterMinutes, 12 * 60);
-  assert.equal(currentAirTraffic().fallback, null, "Ard 2's usual routing, chosen on purpose, stays");
+  assert.equal(currentAirTraffic().fallback, null, "Ard's usual routing, chosen on purpose, stays");
   await settle();
   assert.ok(importNow().step.notes.some((n) => n.startsWith("Arc's choice for links from other apps wasn't imported, because")));
   assert.ok(importNow().step.notes.some((n) => n.startsWith("Arc's archive timing wasn't imported")));
@@ -277,7 +277,7 @@ test("the newest archived tabs that have a profile fill Recently Cleaned, and th
   const notes = importNow().step.notes;
   assert.ok(notes.includes("20 archived tabs stayed in Arc: Recently Cleaned keeps the newest 100 for a week."), JSON.stringify(notes));
   assert.ok(notes.includes("10 archived tabs from spaces that didn't come over stayed in Arc."), JSON.stringify(notes));
-  assert.ok(notes.includes("7 older archived tabs weren't read: Ard 2 reads Arc's newest 1,500."), JSON.stringify(notes));
+  assert.ok(notes.includes("7 older archived tabs weren't read: Ard reads Arc's newest 1,500."), JSON.stringify(notes));
 
   useBrowser.setState({ cleanedTabs: S().cleanedTabs.slice(-5) });
   await runImport(new Set(["archive"]));

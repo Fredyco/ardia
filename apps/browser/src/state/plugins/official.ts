@@ -118,9 +118,9 @@ function linked(name: string): Promise<InstallResult> {
 export const FETCH_REASONS: Record<Exclude<OfficialFetchResult, { ok: true }>["code"], string> = {
   offline: "Couldn't download it. Check your internet connection, then try again.",
   failed: "Couldn't download it. Try again.",
-  verify: "The download didn't match the copy this version of Ard 2 trusts, so it wasn't installed.",
+  verify: "The download didn't match the copy this version of Ard trusts, so it wasn't installed.",
   cancelled: "Cancelled.",
-  unsupported: `Not available in this version of Ard 2.`,
+  unsupported: `Not available in this version of Ard.`,
 };
 
 let progressWatched = false;

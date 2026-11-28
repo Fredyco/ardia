@@ -126,7 +126,7 @@ final class OpenSurfaces: NSObject {
   }
 
   static let nativeItemsNeedVisible =
-    "A background Ard 2 runs no native menu item (Minimize, Zoom and the like), and run refuses every command there, so menus.runBar runs nothing in it."
+    "A background Ard runs no native menu item (Minimize, Zoom and the like), and run refuses every command there, so menus.runBar runs nothing in it."
   static let privateWindowOpen = "A private window is open, so the ardia command doesn't use the menu bar until it closes."
 
   func dismiss(_ id: String) throws {

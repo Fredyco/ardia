@@ -46,7 +46,7 @@ export async function importSafariDirect() {
     patchImport({
       step: {
         name: "safari",
-        error: code === "locked" ? "Ard 2 still doesn't have Full Disk Access. Grant it above, or use the export file below." : "Couldn't read Safari's data. Try the export file below.",
+        error: code === "locked" ? "Ard still doesn't have Full Disk Access. Grant it above, or use the export file below." : "Couldn't read Safari's data. Try the export file below.",
       },
       fullDiskAccess: api.safariHasFullDiskAccess(),
     });

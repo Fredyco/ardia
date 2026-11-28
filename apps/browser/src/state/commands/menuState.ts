@@ -153,7 +153,7 @@ export function menuState(s: BrowserState, liveOfTab = (id: string) => shownLive
   }
   if (w?.kind === "small") {
     disabled.push(...LITTLE_ARDIA_DISABLED_COMMANDS);
-    titles.openFile = "Open in Ard 2";
+    titles.openFile = "Open in Ard";
   }
 
   const closed = newestClosed(recentlyClosedIn(s, w)).map((c) => ({ id: c.id, title: c.kind === "tab" ? c.tab.title || tabLabel(c.tab) : closedWindowTitle(c) }));

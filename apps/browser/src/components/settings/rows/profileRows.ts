@@ -84,7 +84,7 @@ export const profileRows = {
       rows: {
         passwordManager: {
           title: "Password manager",
-          description: "Ard 2's own, a plugin, or none for an extension.",
+          description: "Ard's own, a plugin, or none for an extension.",
           keywords: ["password manager", "passwords app", "passkeys", "verification codes", "2fa", "one time code", "autofill passwords", "password manager plugin", "extension", "logins", "none"],
           shown: () => PLATFORM_FEATURES.systemPasswordManagers && PLATFORM_FEATURES.plugins,
         },
@@ -131,7 +131,7 @@ export const profileRows = {
         },
         webStore: {
           title: "Get extensions",
-          description: "Add to Ard 2 installs into this profile.",
+          description: "Add to Ard installs into this profile.",
           keywords: ["install extension", "chrome web store"],
         },
       },

@@ -67,7 +67,7 @@ export function DeviceChooser({ tabId, left, top }: { tabId: string; left: numbe
     body = (
       <Notice
         icon="lock"
-        text="Ard 2 needs access to Bluetooth to find devices."
+        text="Ard needs access to Bluetooth to find devices."
         link="Open Bluetooth Settings"
         onLink={() => openChooserBluetoothSettings(chooser.id)}
       />

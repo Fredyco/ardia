@@ -42,7 +42,7 @@ export function SetupCodeStep({ onBack }: { onBack: () => void }) {
       <StepLayout
         pageKey="setupCodeApplied"
         title="You're set up"
-        subtitle="Ard 2 now looks the way your setup code describes. Search and privacy are still yours to choose, so those come next."
+        subtitle="Ard now looks the way your setup code describes. Search and privacy are still yours to choose, so those come next."
         actions={
           <>
             <PrimaryButton title="Continue" icon="arrow.right" onPress={() => goToStep("searchPrivacy")} />

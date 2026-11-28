@@ -13,7 +13,7 @@ function passwordManagerLines(m: PluginManifest, context: ConsentContext): Conse
   const pm = m.passwordManager;
   if (!pm) return [];
   const lines: ConsentLine[] = [
-    { icon: "key.fill", text: "Becomes a password manager you can pick for each profile. Profiles that use it stop offering to save passwords in Ard 2" },
+    { icon: "key.fill", text: "Becomes a password manager you can pick for each profile. Profiles that use it stop offering to save passwords in Ard" },
   ];
   const moves = context.official ? (context.movesProfiles ?? 0) : 0;
   if (moves > 0) lines.push({ icon: "person.2", text: `Moves ${moves === 1 ? "1 profile" : `${moves} profiles`} that never picked a password manager to ${m.title}` });
@@ -28,26 +28,26 @@ const FULL_CONTROL_REACH = `every tab and page, your signed-in sites and their c
 export function fullControlLine(m: PluginManifest, context: ConsentContext = {}): ConsentLine | null {
   const afterUpdates = m.programs.some((p) => p.afterUpdate.length > 0);
   if (m.permissions.control) {
-    const who = afterUpdates ? "any program you run, and the commands Ard 2 runs for it after updates," : "any program you run";
+    const who = afterUpdates ? "any program you run, and the commands Ard runs for it after updates," : "any program you run";
     const when = context.controlOff || context.installed ? "While control is on in Settings › Advanced" : "Turns on control in Settings › Advanced. While it's on";
-    return { icon: "hand.raised", text: `${when}, ${who} can fully control Ard 2: ${FULL_CONTROL_REACH}` };
+    return { icon: "hand.raised", text: `${when}, ${who} can fully control Ard: ${FULL_CONTROL_REACH}` };
   }
   if (!m.programs.length) return null;
   const names = m.programs.map((p) => p.name).join(" and ");
   const one = m.programs.length === 1;
   const runs = `The ${names} ${one ? "command runs" : "commands run"} as you`;
-  const who = afterUpdates ? `${runs}, as do the commands Ard 2 runs for it after updates, so while control is on in Settings › Advanced, they` : `${runs}, so while control is on in Settings › Advanced, ${one ? "it" : "they"}`;
-  return { icon: "hand.raised", text: `${who} can fully control Ard 2: ${FULL_CONTROL_REACH}` };
+  const who = afterUpdates ? `${runs}, as do the commands Ard runs for it after updates, so while control is on in Settings › Advanced, they` : `${runs}, so while control is on in Settings › Advanced, ${one ? "it" : "they"}`;
+  return { icon: "hand.raised", text: `${who} can fully control Ard: ${FULL_CONTROL_REACH}` };
 }
 
-export const FULL_CONTROL_SUMMARY = "Can fully control Ard 2";
+export const FULL_CONTROL_SUMMARY = "Can fully control Ard";
 
 function runtimeLines(m: PluginManifest): ConsentLine[] {
   const lines: ConsentLine[] = [];
-  if (m.main) lines.push({ icon: "shippingbox", text: m.activationEvents.some((e) => e === "*" || e === "onStartupFinished" || e.startsWith("onEvent:")) ? "Runs its code in the background, in Ard 2's plugin sandbox" : "Runs its code in Ard 2's plugin sandbox, starting the first time you use it and stopping when you quit Ard 2 or turn the plugin off" });
+  if (m.main) lines.push({ icon: "shippingbox", text: m.activationEvents.some((e) => e === "*" || e === "onStartupFinished" || e.startsWith("onEvent:")) ? "Runs its code in the background, in Ard's plugin sandbox" : "Runs its code in Ard's plugin sandbox, starting the first time you use it and stopping when you quit Ard or turn the plugin off" });
   if (m.sidecar) lines.push({ icon: "gearshape", text: `Runs a program in the background: ${m.sidecar.run.join(" ")}` });
   for (const p of m.programs) {
-    lines.push({ icon: "terminal.fill", text: `Adds ${p.name} to your PATH. It runs as you, outside Ard 2's sandbox` });
+    lines.push({ icon: "terminal.fill", text: `Adds ${p.name} to your PATH. It runs as you, outside Ard's sandbox` });
     if (p.afterUpdate.length) lines.push({ icon: "arrow.triangle.2.circlepath", text: `After updates, runs ${p.afterUpdate.map((a) => [p.name, ...a].join(" ")).join(", ")}` });
   }
   if (m.programs.length) lines.push({ icon: "doc.text", text: "Adds ~/.local/bin to your PATH in your shell's login file" });
@@ -58,7 +58,7 @@ function networkLines(m: PluginManifest): ConsentLine[] {
   const network = m.permissions.network;
   const who = m.sidecar ? "That program" : "It";
   if (network === "*") return [{ icon: "network", text: m.sidecar ? `That program may connect to the internet and to servers on this ${PLATFORM_TERMS.computer}, and a server it starts may listen on your network address` : `It may connect to any site, and to servers on this ${PLATFORM_TERMS.computer}` }];
-  if (Array.isArray(network)) return [{ icon: "network", text: `Its code may connect only to ${network.join(", ")}, through Ard 2. Its pages and views stay offline` }];
+  if (Array.isArray(network)) return [{ icon: "network", text: `Its code may connect only to ${network.join(", ")}, through Ard. Its pages and views stay offline` }];
   if (m.sidecar || m.main) return [{ icon: "antenna.radiowaves.left.and.right.slash", text: `${who} can't connect to anything or accept connections, not even from this ${PLATFORM_TERMS.computer}` }];
   return [];
 }
@@ -99,7 +99,7 @@ function permissionLines(m: PluginManifest): ConsentLine[] {
   if (p.activePage) lines.push({ icon: "text.magnifyingglass", text: "Reads the text of the tab you're on, for 30 seconds after you use it. Never in private windows" });
   if (m.hooks.length) lines.push({ icon: "bell", text: `Hears these events: ${m.hooks.join(", ")}` });
   lines.push(...stateLines(p));
-  if (p.commands) lines.push({ icon: "command", text: "Runs Ard 2 commands, like opening and closing tabs" });
+  if (p.commands) lines.push({ icon: "command", text: "Runs Ard commands, like opening and closing tabs" });
   if (p.storage) lines.push({ icon: "internaldrive", text: "Keeps its own data on this " + PLATFORM_TERMS.computer });
   if (p.secrets) lines.push({ icon: "key", text: "Keeps secrets, like sign-in tokens, in your Keychain" });
   return lines;
@@ -107,7 +107,7 @@ function permissionLines(m: PluginManifest): ConsentLine[] {
 
 type ConsentContext = { controlOff?: boolean; official?: boolean; movesProfiles?: number; installed?: boolean };
 
-export const CONTROL_OFF_LINE = "Control is off, as you set it, and installing this leaves it off. To let programs drive Ard 2, turn on “Let programs control Ard 2” in Settings › Advanced";
+export const CONTROL_OFF_LINE = "Control is off, as you set it, and installing this leaves it off. To let programs drive Ard, turn on “Let programs control Ard” in Settings › Advanced";
 
 export function consentLines(m: PluginManifest, context: ConsentContext = {}): ConsentLine[] {
   const control = fullControlLine(m, context);

@@ -18,7 +18,7 @@ export const PRESET_NAMES: Record<Preset, string> = {
   chromium: "Chromium",
   vivaldi: "Vivaldi",
   opera: "Opera",
-  fresh: "Ard 2",
+  fresh: "Ard",
 };
 
 export const classicTabs = ({ classicPresetsPutTabsOnTop }: Pick<PlatformFeatures, "classicPresetsPutTabsOnTop">): Partial<Settings> => ({

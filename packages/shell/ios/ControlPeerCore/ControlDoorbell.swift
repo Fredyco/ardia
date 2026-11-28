@@ -231,12 +231,12 @@ public final class ControlDoorbell {
 
   public static func refusal(_ outcome: Outcome) -> String {
     switch outcome {
-    case .deny, .quiet: return "You chose Don't Allow when Ard 2 asked whether this program may control it."
-    case .timeout: return "Ard 2 asked whether this program may control it, and nobody answered in time."
-    case .unshown: return "Ard 2 has to ask before this program may control it, and nobody can see the question (no Ard 2 window is on screen, or Ard 2 runs in the background)."
-    case .full: return "Too many programs are connected to Ard 2 or waiting to be let in. Try again in a minute."
+    case .deny, .quiet: return "You chose Don't Allow when Ard asked whether this program may control it."
+    case .timeout: return "Ard asked whether this program may control it, and nobody answered in time."
+    case .unshown: return "Ard has to ask before this program may control it, and nobody can see the question (no Ard window is on screen, or Ard runs in the background)."
+    case .full: return "Too many programs are connected to Ard or waiting to be let in. Try again in a minute."
     case .stopped: return "Control was turned off before anyone answered."
-    default: return "Ard 2 didn't let this program control it."
+    default: return "Ard didn't let this program control it."
     }
   }
 

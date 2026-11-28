@@ -31,10 +31,10 @@ async function changeSite(profile: string, id: string, options: Parameters<typeo
 export function addExtensionSite(profile: string, id: string, typed: string): Promise<string | null> {
   const site = extensionSitePattern(typed);
   if (!site) return Promise.resolve(INVALID_SITE);
-  return changeSite(profile, id, { siteAccess: "specificSites", grantSite: site }, "Ard 2 couldn't give the extension access to that site.");
+  return changeSite(profile, id, { siteAccess: "specificSites", grantSite: site }, "Ard couldn't give the extension access to that site.");
 }
 
 export const removeExtensionSite = (profile: string, id: string, site: string) =>
-  changeSite(profile, id, { revokeSite: site }, "Ard 2 couldn't take that site away from the extension.");
+  changeSite(profile, id, { revokeSite: site }, "Ard couldn't take that site away from the extension.");
 
 export const noteExtensionSitePickerCancelled = () => noteExtensionSiteChange("cancelled");

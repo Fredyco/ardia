@@ -21,7 +21,7 @@ import { CommandKeyField, ShortcutConflict, useCommandConflicts } from "../Short
 import { PLATFORM_TERMS } from "../../../lib/platformTerms";
 import type { SettingsPlace } from "../../../state/settings/settingsWindows";
 
-const APP = "Ard 2";
+const APP = "Ard";
 
 const SIDEBAR_SIDES: SegmentOption<Settings["sidebarSide"]>[] = [
   { value: "left", title: "Left" },

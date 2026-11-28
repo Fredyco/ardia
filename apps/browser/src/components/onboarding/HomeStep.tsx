@@ -64,7 +64,7 @@ function DefaultBrowserQuestion() {
     try {
       if (!system.isDefault && (setDefault || trial) && (await setAsDefaultBrowser())) {
         if (!setDefault) recordDefaultBrowserTrial();
-        picked.push(setDefault ? "Ard 2 is your default browser" : "A week as your default browser");
+        picked.push(setDefault ? "Ard is your default browser" : "A week as your default browser");
       }
       if (login !== system.loginEnabled) await setLaunchAtLogin(login).catch(() => {});
       if (dock && system.dockAvailable && !system.inDock) await addToDock();
@@ -82,7 +82,7 @@ function DefaultBrowserQuestion() {
   return (
     <StepLayout
       pageKey="default"
-      title="Make Ard 2 your default?"
+      title="Make Ard your default?"
       subtitle="Links from everywhere open here."
       actions={
         <StepActions
@@ -100,8 +100,8 @@ function DefaultBrowserQuestion() {
         <OptionCard
           control="check"
           icon="globe"
-          title="Set Ard 2 as default browser"
-          subtitle={system?.isDefault ? "Ard 2 is already your default browser" : PLATFORM_FEATURES.setsDefaultBrowser ? "Open links and web pages in Ard 2" : `Continue opens ${PLATFORM_TERMS.os} Settings, where you choose Ard 2`}
+          title="Set Ard as default browser"
+          subtitle={system?.isDefault ? "Ard is already your default browser" : PLATFORM_FEATURES.setsDefaultBrowser ? "Open links and web pages in Ard" : `Continue opens ${PLATFORM_TERMS.os} Settings, where you choose Ard`}
           selected={!!defaultOn}
           disabled={!system || system.isDefault}
           onPress={() => setExtras(defaultOn ? { setDefault: false, trial: !redo } : { setDefault: true })}
@@ -110,9 +110,9 @@ function DefaultBrowserQuestion() {
           <OptionCard control="check" icon="calendar" title="Try it for seven days" subtitle="We'll check in to make sure you love it." selected={trial} onPress={() => setExtras({ trial: !trial })} />
         ) : null}
         {system && system.dockAvailable && !system.inDock ? (
-          <OptionCard control="check" icon="dock.rectangle" title="Add Ard 2 to Dock" subtitle="Quick access whenever you need it" selected={dock} onPress={() => setExtras({ dock: !dock })} />
+          <OptionCard control="check" icon="dock.rectangle" title="Add Ard to Dock" subtitle="Quick access whenever you need it" selected={dock} onPress={() => setExtras({ dock: !dock })} />
         ) : null}
-        <OptionCard control="check" icon="power" title="Open Ard 2 at login" subtitle="Ready when you sign in" selected={login} onPress={() => setExtras({ login: !login })} />
+        <OptionCard control="check" icon="power" title="Open Ard at login" subtitle="Ready when you sign in" selected={login} onPress={() => setExtras({ login: !login })} />
       </View>
     </StepLayout>
   );

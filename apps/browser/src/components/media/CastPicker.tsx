@@ -40,7 +40,7 @@ export function CastPicker({ tabId, paneWidth }: { tabId: string; paneWidth: num
 
         {dialog.permissionRejected ? (
           <Message
-            text="Ard 2 needs Local Network access to find Cast devices."
+            text="Ard needs Local Network access to find Cast devices."
             link="Open Local Network Settings"
             onLink={() => void openExternalURL("x-apple.systempreferences:com.apple.preference.security?Privacy_LocalNetwork")}
           />

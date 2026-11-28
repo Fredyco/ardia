@@ -124,8 +124,8 @@ export async function ensureNotificationPermission(windowId?: string): Promise<b
   if (asked) return false;
   asked = true;
   const { confirmed } = await confirm({
-    title: "Ard 2 Needs Notifications Permission",
-    message: "You need to open System Settings to give Ard 2 permission to show you Notifications.",
+    title: "Ard Needs Notifications Permission",
+    message: "You need to open System Settings to give Ard permission to show you Notifications.",
     confirmTitle: "Open System Settings",
     cancelTitle: "Not Now",
     windowId,

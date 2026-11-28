@@ -1,250 +1,69 @@
-<p align="center">
-  <img src="apps/site/src/assets/app-icon.png" width="128" height="128" alt="Ardia's app icon">
-</p>
+# Ard
 
-<h1 align="center">Touch grass.</h1>
+A personal fork of [Ardia](https://github.com/ardia-browser/ardia), the open-source browser that puts an Arc-style
+sidebar on real Chromium. I use it as my own daily browser on one Mac. It is not a product, there are no downloads
+here, and it is not affiliated with or endorsed by the Ardia project.
 
-<p align="center">
-  Arc’s sidebar and Dia’s polish on real Chromium.<br>
-  Free and open source. Ads and trackers stay out.
-</p>
+All the hard work is Ardia's: the engine integration, the shell, the importer, the plugin system. Their original
+README is kept as [README.upstream.md](README.upstream.md). The app is licensed under GPL-3.0, like Ardia
+([LICENSE](LICENSE), [NOTICE](NOTICE)); everything changed here is published in this repository under the same licence.
 
-<h3 align="center">
-  <a href="https://github.com/ardia-browser/ardia/releases/download/v0.2.48/Ardia-0.2.48.dmg">Download Ardia 0.2.48 for Mac</a>
-</h3>
+Based on Ardia **v0.2.49** (Chromium 158). Work happens on the [`ard`](../../tree/ard) branch; `main` mirrors upstream.
 
-<p align="center">
-  134 MB DMG · macOS 14 Sonoma or later · Apple Silicon · Notarized by Apple<br>
-  Like your paint wet? <a href="https://ardia.dev/nightly">The nightly</a> has every fix the day it’s made, smudges and all.<br>
-  Homebrew: <code>brew install ardia-browser/tap/ardia</code> · nightly: <code>brew install ardia-browser/tap/ardia@nightly</code><br>
-  On your phone: <a href="https://testflight.apple.com/join/yXHasDmr">iPhone (TestFlight)</a> · <a href="https://github.com/ardia-browser/ardia/releases/download/android-v1.0.2/Ardia-1.0.2.apk">Android (APK)</a><br>
-  <a href="https://ardia.dev">ardia.dev</a> · <a href="https://ardia.dev/release-notes">What’s new</a> · <a href="https://github.com/ardia-browser/ardia/releases">All releases</a> · <a href="https://discord.gg/TdhuXrbcA6">Discord</a>
-</p>
+## What this fork changes
 
-<p align="center">
-  <img src="apps/site/src/assets/shots/window.webp" alt="The Ardia window in light mode: pinned tiles and tabs in the sidebar, and Wikipedia’s article on The Hay Wain open on the right.">
-</p>
+**Identity**
+- Called "Ard", with its own icon, bundle identifier and data folder, so it lives beside an official Ardia install.
+- Wording in the app says Ard instead of Ardia. Identifiers, file formats and the `ardia` command keep their names.
 
-## Lose the toolbar.
+**Nothing phones home**
+- No daily ping, telemetry, remote switches file or report upload to the upstream project's server
+  (gates in `state/telemetry/transport.ts`, `platform/killSwitches.ts`, `state/report/actions.ts`).
+- Sparkle updates are off; builds are installed by a local script.
 
-Move the address bar into the sidebar and the page runs all the way to the top of the window.
+**Ad blocking, heavier by default**
+- uBlock Origin ships with 22 more lists switched on from the first launch: AdGuard ads, URL tracking protection,
+  cookie notices, pop-up overlays, widgets, social and AI widgets, annoyances, LAN protection, phishing, Dan Pollock's
+  hosts file and ABPindo. They stay on when uBlock refreshes its list catalogue (`packages/ardiacore/scripts/ubo.sh`).
+- Notification permission requests are blocked by default.
 
-<img src="apps/site/src/assets/shots/address-sidebar.webp" alt="Ardia with the address bar in the sidebar under the traffic lights and Wikipedia running to the top of the window.">
+**Lighter defaults**
+- Memory Saver on "maximum", idle profiles unloaded after 15 minutes, inactive tabs cleaned up after 12 hours,
+  video upscaling off, sleeping tabs dimmed in the sidebar.
 
-## Two pages, one window.
+**Keys and commands**
+- ⌘D pins the tab (Arc's habit); Add to Bookmarks moves to ⌃⌥⌘D.
+- ⌘E toggles the Assistant panel; Use Selection for Find moves to ⌥⌘E.
 
-Drag a tab onto the page. Up to three panes, side by side or stacked.
+**Assistant and Notes (plugins, in [`plugins-ard/`](plugins-ard))**
+- `assistant`: a chat panel on the right of the page, in the spirit of Dia. It answers through a model endpoint
+  you run yourself (Anthropic- or OpenAI-style) and can read the page you are on. The model has no tools.
+- `notes`: plain notes in a side panel, kept on the Mac.
+- To make these possible the plugin system gained two small things: `Box` can scroll (`scroll="start" | "end"`), and
+  the setting `pluginOwnEndpoints` lets the owner list servers of his own (IPv4:port) that a plugin may reach over
+  plain http on a private address. A plugin cannot set that list itself, loopback and link-local addresses never
+  qualify, and the plugin must still name the host in its manifest. This relaxes upstream's plugin fetch policy on
+  purpose; do not copy it without understanding that.
 
-<img src="apps/site/src/assets/shots/split.webp" alt="Ardia in split view: MDN on the left, Wikipedia on the right, both in one window.">
+**Site controls and downloads**
+- The site controls popover leads with Share, Copy link, Find on Page and Developer Tools, and has a row to hide an
+  element on the page.
+- The downloads button shows a progress ring while something downloads, and a notice appears when a download
+  finishes or fails.
 
-## Refuses to leave the picture.
+**Building without the upstream project's infrastructure**
+- One workflow (`.github/workflows/ard-build.yml`) builds an unsigned Mac app on a GitHub-hosted runner. The app is
+  then signed on the Mac with a local certificate; a certificate-signed build uses the macOS Keychain, an ad-hoc
+  one keeps Chromium's mock keychain as upstream does.
+- The prebuilt engine this version needs is mirrored in this repository's releases, and
+  `packages/ardiacore/scripts/fetch-engine.sh` falls back to that mirror. `engine/` itself is unchanged.
+- A redirected import (`importSourceDir`) can name its own key (`importSecret`), which is how data from my previous
+  home-made browser was brought in through the Arc importer.
 
-Switch tabs mid-video and it floats along in the corner. Go back to its tab and it slips back into the page.
+## What it does not have
 
-<img src="apps/site/src/assets/shots/pip.webp" alt="Ardia on Wikipedia’s article about Big Buck Bunny, while the film keeps playing in a small floating window at the bottom right.">
-
-## Your extensions come along.
-
-The Chrome Web Store just works, its button says Add to Ardia, and Sync takes them to your other Macs.
-
-<img src="apps/site/src/assets/shots/extensions.webp" alt="Dark Reader’s page on the Chrome Web Store, open in Ardia, with an Add to Ardia button.">
-
-## Ads and trackers stay out.
-
-The full uBlock Origin is built in, cookie banners included. Google’s pings are compiled out. Crash reports are
-opt-in and never carry your sites or searches.
-
-## Also in there
-
-- **Work stays at work.** Each profile keeps its own logins, history, extensions and colour. Swipe the sidebar to switch.
-- **Little Ardia.** ⌥⌘N opens a small window with one page and no sidebar.
-- **Groups on contact.** Drop a tab on a tab and they’re a group, named for you.
-- **Moves in for you.** Bookmarks, history, passwords and logins from Chrome, Safari, Firefox, Arc, Dia and five more. Arc’s spaces, pinned tabs and themes too.
-- **Paints like Arc.** Gradient themes per profile: up to three colours, some grain, some blur.
-- **Syncs through your iCloud.** End-to-end encrypted, in a folder in your own iCloud Drive. No server of ours in the middle.
-- **Command bar.** ⌘L finds tabs, history and bookmarks, does your sums, and knows doc.new and 16 friends.
-- **Tidies up.** ⌥⌘K sweeps the tabs you haven’t touched into Recently Cleaned.
-- **Clean links.** Copy a link and the tracking junk stays behind.
-- **Naps when you do.** Background tabs past your latest five freeze, and sleep after half an hour.
-- **Sits still.** Idles under half a percent of CPU with a tab open.
-- **Updates itself.** Quietly, then shows you what changed.
-
-## It’s actually Chromium.
-
-Not WebKit. Not Electron. Every window is Chrome’s own, so sites, extensions and DevTools behave like they do in Chrome.
-
-| Part | Details | Status |
-| --- | --- | --- |
-| Engine | Chromium 158, on Chrome’s own framework. | ✓ Yes |
-| De-Googled | Google’s background services stripped out. | ✓ Yes |
-| H.264 and AAC | The codecs Chromium leaves out. | ✓ Yes |
-| DevTools | Docked, with device mode. Like Chrome. | ✓ Yes |
-| Sync | End-to-end encrypted, through your own iCloud Drive. | ✓ Yes |
-| Translate | On your Mac. Nothing leaves it. | ✓ macOS 26 |
-| Passkeys | Touch ID and iCloud Keychain. | ~ Partly |
-| Netflix and DRM | Streaming sites open in WebKit, where they play. Widevine in Chromium waits on Google. | ~ Partly |
-| Intel Macs | Apple Silicon only. | ✗ No |
-
-<h3 align="center">
-  <a href="https://github.com/ardia-browser/ardia/releases/download/v0.2.48/Ardia-0.2.48.dmg">Download Ardia 0.2.48</a>
-</h3>
-
-<p align="center">
-  It’s 134 MB and one drag into Applications.<br>
-  Not on a Mac? Watch › Custom › Releases up top and GitHub tells you when it is.
-</p>
-
----
-
-# Build it yourself
-
-A macOS browser that looks and feels like [Dia](https://diabrowser.com): Chrome's own framework from our
-patched Chromium with our layer on top (ArdiaCore), an Expo + React Native macOS shell, and Metal shaders
-reconstructed from Dia's own New Tab effects.
-
-```
-apps/
-  browser/            Expo + react-native-macos app (UI in src/, Xcode project in macos/)
-  linux/              Linux desktop entry, window controls and native host integration; shares the browser UI
-packages/
-  ardiacore/             The engine: Chromium 158's framework with our layer (Chrome tabs hosted in our views), JS API in src/
-  shell/              Native menu bar + shortcuts → JS, windows, SF Symbols, native primitives
-  shaders/            Metal: New Tab effects + grained OKLab window backdrop
-  import/             Import from other browsers (bookmarks, history, passwords, Arc spaces)
-  core/               Pure TS: omnibox input → URL, suggestions, Dia-style breadcrumbs (tested)
-```
-
-
-## Run it
-
-The Linux desktop target is `apps/desktop`, for x86-64 Linux on Wayland or X11. Releases ship it as a `.deb`
-(`sudo apt install ./Ardia-<version>-linux-x64.deb`), an `.rpm` (`sudo dnf install ./Ardia-<version>-linux-x64.rpm`),
-a Flatpak (`flatpak install --user ./Ardia-<version>-linux-x64.flatpak`), an AppImage, a tarball and an Arch source
-package, and stables as `ardia-bin` on the AUR: [docs/linux-port.md › Installing on Linux](docs/linux-port.md#installing-on-linux). The same
-file has the source-build and packaging instructions. It builds against the dedicated Linux Chromium host.
-
-The macOS app requires Xcode 26+, CocoaPods, Node 24 (pinned in `.nvmrc`), pnpm 12.
-
-```bash
-pnpm install
-```
-
-The engine (Chrome's framework, built from our patched Chromium) comes prebuilt: with no local engine build, the app's
-build downloads the one matching your checkout's macOS engine key (`engine/engine-key.sh --platform macos`; about
-110 MB, once; Apple Silicon only) and checks it against `packages/ardiacore/prebuilt-engines.tsv`. Every release whose engine changed publishes one. If `main`'s engine
-is newer than the last release's, work from a release tag (`v0.2.30`, say), or run
-`packages/ardiacore/scripts/fetch-engine.sh --nearest` to build against the newest prebuilt anyway. Passkeys and saved
-cards need our team ID and won't work in a build signed by anyone else.
-
-To change the engine itself (anything under `engine/`), build it from source: Chrome's framework from our patched
-Chromium tree in `~/chromium-build` (Chromium 158.0.8127.88 with the patch series in `engine/patches`;
-`docs/engine-build.md` › "Rebuilding", then `engine/chromium/apply.sh`,
-`engine/ardiacore/apply.sh` and `autoninja -C out/Release_GN_arm64 chrome_framework`; the first build takes about 2
-hours). The app's build stages it from there when it exists.
-
-```bash
-pnpm pods
-```
-
-In one terminal, start Metro:
-
-```bash
-pnpm dev
-```
-
-In another, build and launch the Debug app (on its own data, `~/Library/Application Support/Ardia Dev`, or
-`ARDIA_DATA_DIR`):
-
-```bash
-pnpm macos
-```
-
-Other tasks: `pnpm typecheck`, `pnpm test`, `pnpm shaders:check` (compiles the embedded Metal offline),
-`scripts/agent/build-app --config Release` (a Release `.app` with a Hermes bytecode bundle in
-`apps/browser/build-<name>`, under the shared build locks; `--help`).
-Signed releases (DMG, Sparkle zip and appcast) are built by the Release workflow with `scripts/release.sh`, see
-`docs/releasing.md`.
-
-Shortcuts: ⌘T new tab, ⌘L command bar, ⌘W close, ⇧⌘T reopen, ⌘S sidebar, ⌘[ / ⌘] back/forward,
-⌘R reload, ⌘1–⌘9 select tab, ⌃Tab cycle.
-
-## How Dia's New Tab light works
-
-Dia 1.50 turns this light off along with its rebrand (a painted mark, a single-colour power-up band
-and a halo around the bar; `docs/dia-spec.md` › "1.50 Sunglow"), and so does Ardia. The
-reconstruction left the tree with it: `git show f2c0e251:packages/shaders/ios/AreaLightView.swift`.
-
-These findings come from disassembling the Metal libraries in `Dia.app` (v1.49.1) with
-`xcrun metal-objdump`. `BoostBrowser_PowerUp.bundle/default.metallib` contains
-`breathingAreaLightFragment`, which the Swift class `NewTabPage.NewTabAreaLightView` hosts. The
-reconstruction was `AreaLightView.swift` (above).
-
-- **The command bar is a light source.** Dia models the bar as a rounded-rectangle area light floating
-  `lift` points above the page. Each pixel receives the closed-form irradiance of that rectangle: the
-  solid-angle formula, one `atan` term per corner, times 1/2π. Rounded corners subtract (1 − π/4) of
-  each corner square. The result is a physically correct penumbra: a higher lift gives a softer, wider
-  glow.
-- **Falloff** is reshaped from inverse-square to `(h/d)^falloff`, where `d` is the distance to the
-  emitter's rounded-rect surface rather than to its centre.
-- **Colour** is Dia's brand spectrum (`ProgressBarColor2…7` in its asset catalog):
-  blue `#0358F7`, steel `#5092C7`, lavender `#E1E1FE`, yellow `#FFD400`, orange `#FA3D1D` and magenta
-  `#FD02F5`. It is laid out as a wrapping, slightly diagonal gradient that scrolls every 20 s. IQ's 2D
-  simplex noise warps the gradient under the bar, and the warp fades out into the penumbra.
-- **Dark mode** treats the light as HDR emission and applies the Hable/Uncharted-2 filmic tonemap
-  (white point 11.2), with alpha set to Rec.709 luminance. **Light mode** keeps the flat palette
-  colour and uses the irradiance as opacity.
-- **Finishing:** alpha fades over the top 50 pt and bottom 200 pt of the view, and ±3/255 triangular
-  dither (Dave Hoskins' `hash12`) prevents banding in the long soft falloff.
-- **Animation:** the shader itself only scrolls the colours. The lift-off intro and the slow
-  "breathing" come from the CPU, which animates `lift` and `intensity`. Those curves live in Dia's
-  Swift code, so the ones here (quartic ease-out over 1.1 s, ±7% intensity on a 5.5 s sine) are my
-  approximation.
-
-The **window backdrop** comes from `ARC_WindowThemeUI.bundle`
-(`gradientFragment` + `renderFragment`). Gradient stops are stored and mixed in **OKLab**, then
-converted to linear sRGB and gamma-encoded in the shader. A tiled grain texture is then
-multiply-blended on top. `WindowBackdropView` does the same with procedural grain.
-
-Only math and colour values are reused. No Dia images, fonts or binaries are copied into this repo.
-
-## Architecture notes
-
-- **Why Expo SDK 54:** `react-native-macos` tops out at 0.81, which pairs with Expo SDK 54 (whose
-  `ExpoAppDelegate` / `ExpoReactNativeFactory` have macOS code paths).
-- **Legacy architecture.** react-native-macos 0.81's Fabric support is experimental, so the app runs on
-  the legacy architecture. One consequence: Expo's legacy view-manager adapter instantiates a module's
-  *first* view class for every view it declares, so each native view has its own module.
-- **Metro, not `expo start`.** Metro runs through the react-native-macos CLI. `metro.config.js`
-  redirects `react-native` → `react-native-macos` for `platform=macos`, because defining our own
-  `resolveRequest` replaces the redirect the CLI would install.
-- **No Reanimated.** It has no macOS build for 0.81; animations use RN's `Animated`.
-- **Monorepo paths.** pnpm is set to `nodeLinker: hoisted` because CocoaPods and Metro resolve
-  `react-native-macos` by path. The Podfile rewrites `REACT_NATIVE_PATH` to the hoisted location and
-  raises every pod's deployment target to 14.0, since Xcode 26+ rejects the 11.0 some Expo pods declare.
-- **Native subviews** are sized in `setFrameSize`, not `layout()`. RN macOS assigns frames directly and
-  never autoresizes subviews.
-- **Shaders** are Metal source embedded in Swift and compiled at runtime (once per class, cached). This
-  keeps the pods free of a metallib build phase.
-
-## Status
-
-Feature parity with Dia (everything but its AI) is tracked row by row in
-[docs/dia-feature-parity.md](docs/dia-feature-parity.md); releases and their notes are at
-[ardia.dev/release-notes](https://ardia.dev/release-notes).
-
-## Sponsors
-
-Greptile reads every pull request before we do.
-
-<a href="https://www.greptile.com/?utm_source=oss_badge&utm_medium=readme&utm_campaign=greptile_for_open_source"><img src="https://www.greptile.com/badge.svg" alt="Greptile: The War on Bugs"></a>
-
-[Blacksmith](https://www.blacksmith.sh) runs our CI.
-
-Monthly donors who asked to be listed are on [ardia.dev](https://ardia.dev/#sponsors). [Chip in](https://ardia.dev/#donate) to join them.
-
-## License
-
-Ardia as distributed is licensed under the [GNU General Public License v3](LICENSE), because its engine is built
-with GPL-3.0 patches. Ardia's own source files are under the [Apache License 2.0](LICENSE.Apache-2.0). It builds on
-Chromium, carries a few of the Chromium Embedded Framework's patches to Chromium (BSD-3-Clause), and bundles uBlock
-Origin, each under its own license; see [NOTICE](NOTICE). Every release links its source.
+- Touch ID and iCloud Keychain passkeys: those need an Apple Developer team signature. Passkeys on a phone work.
+- Engine updates of its own. The Chromium engine is the one Ardia built; security updates arrive when I move the
+  fork to a newer Ardia release.
+- Support. Issues and pull requests are not monitored. If you want this browser, use
+  [Ardia](https://github.com/ardia-browser/ardia) itself.

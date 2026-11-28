@@ -50,10 +50,17 @@ Based on Ardia **v0.2.49** (Chromium 158). Work happens on the [`ard`](../../tre
   purpose; do not copy it without understanding that.
 
 **Site controls and downloads**
-- The site controls popover leads with Share, Copy link, Find on Page and Developer Tools, and has a row to hide an
-  element on the page.
+- The site controls popover leads with Share, Copy link, Copy Picture of Page and Developer Tools, and has a row to
+  hide an element on the page. Find on Page sits in its "…" menu.
 - The downloads button shows a progress ring while something downloads, and a notice appears when a download
   finishes or fails.
+
+**From other browsers' ideas**
+- Copy Picture of Page (⇧⌘2, and a tile in the site controls) puts the visible part of the page on the clipboard as
+  an image.
+- Style This Site: a row in the site controls opens a small editor for CSS that is added to every page of that site.
+- "Page not working?": reload a site three times within 20 seconds while its ads are blocked, and a notice offers to
+  allow ads on that site.
 
 **Building without the upstream project's infrastructure**
 - One workflow (`.github/workflows/ard-build.yml`) builds an unsigned Mac app on a GitHub-hosted runner. The app is
@@ -71,10 +78,10 @@ Based on Ardia **v0.2.49** (Chromium 158). Work happens on the [`ard`](../../tre
 - **[Arc](https://arc.net)** is the habit this browser is shaped around: spaces, pinned tabs, ⌘D, the Clear button,
   per-space colours. No Arc code, artwork or name is used.
 - **[Yab](https://github.com/yetanotherbrowser/yab)** and **[Zen](https://github.com/zen-browser/desktop)** were read
-  closely when choosing a base, and I keep watching them for ideas: Yab for how an agent can work in tabs of its own
-  and how a terminal drives the browser, Zen for its compact layouts. Nothing from either is in this repository yet,
-  as code or as a finished feature; when an idea of theirs lands here it will be re-implemented and named in this
-  list.
+  closely when choosing a base, and I keep watching them for ideas. Three have landed so far: Copy Picture of Page
+  and the "Page not working?" offer follow ideas seen in Yab, and Style This Site follows the idea of Zen's and Arc's
+  "boosts". All three are re-implementations written for this code base; no code from Yab, Zen or Arc is in this
+  repository.
 - The Assistant panel follows the idea of Dia's side panel.
 
 ## What it does not have

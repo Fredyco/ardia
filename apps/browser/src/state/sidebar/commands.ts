@@ -19,6 +19,10 @@ import { sortTabs } from "./sortTabsUi";
 import { variantArg } from "../commands/commandCatalog";
 import { switcherStep } from "./switcher";
 import type { ByUser } from "../tabs/closeActivation";
+import { closePluginPanel, openPluginPanel } from "../plugins/panels";
+
+const ASSISTANT_PLUGIN = "ard-assistant";
+const ASSISTANT_PANEL = "chat";
 
 function hasCollapsiblePinned(s: BrowserState, w: BrowserState["windows"][string] | undefined): boolean {
   if (!w || !s.profiles[w.profileId] || tabLayoutOf(s, w.id) !== "sidebar") return false;
@@ -76,6 +80,9 @@ export function runSidebarCommand(command: BrowserCommand, arg: string | null, w
       return true;
     case "togglePinnedRow":
       togglePinnedRows(windowId);
+      return true;
+    case "toggleAssistantPanel":
+      if (!closePluginPanel(windowId, ASSISTANT_PLUGIN, ASSISTANT_PANEL).ok) openPluginPanel(windowId, ASSISTANT_PLUGIN, ASSISTANT_PANEL);
       return true;
     case "returnToPinnedUrl":
       if (tabId) s.returnToPinnedUrl(tabId);

@@ -74,7 +74,9 @@ export const COMMANDS = {
   togglePinnedFold: { title: "Collapse Pinned Tabs", symbol: "rectangle.compress.vertical", ...windowOffInLittleArdia },
   openSplitPane: { title: "Open Split Pane", keys: ["⌃⇧=", "⌃+"], ...windowOffInLittleArdia },
   openSplitPaneBelow: { title: "Open Split Pane Below", keys: ["⌃⇧-", "⌃_"], ...windowOffInLittleArdia },
-  useSelectionForFind: { title: "Use Selection for Find", keys: ["⌘E"], ...pageInLittleArdia },
+  useSelectionForFind: { title: "Use Selection for Find", keys: ["⌥⌘E"], ...pageInLittleArdia },
+  // Personal fork: one key for the Assistant plugin's side panel (plugins-ard/assistant). It does nothing while that plugin is off.
+  toggleAssistantPanel: { title: "Toggle Assistant", symbol: "sparkles", keys: ["⌘E"], ...windowOffInLittleArdia },
   findAndReplace: { title: "Find and Replace…", keys: ["⌥⌘F"], ...pageInLittleArdia },
   jumpToSelection: { title: "Jump to Selection", keys: ["⌘J"], ...pageInLittleArdia },
   focusNextPane: { title: "Focus Next Split Pane", keys: ["⌃⇧]", "⌃}"], ...offInLittleArdia },

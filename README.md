@@ -8,6 +8,10 @@ All the hard work is Ardia's: the engine integration, the shell, the importer, t
 README is kept as [README.upstream.md](README.upstream.md). The app is licensed under GPL-3.0, like Ardia
 ([LICENSE](LICENSE), [NOTICE](NOTICE)); everything changed here is published in this repository under the same licence.
 
+## Why "Ard"
+
+I like the way Arc works, and my name is Dyco. Arc with a "d": Ard.
+
 Based on Ardia **v0.2.49** (Chromium 158). Work happens on the [`ard`](../../tree/ard) branch; `main` mirrors upstream.
 
 ## What this fork changes
@@ -59,6 +63,19 @@ Based on Ardia **v0.2.49** (Chromium 158). Work happens on the [`ard`](../../tre
   `packages/ardiacore/scripts/fetch-engine.sh` falls back to that mirror. `engine/` itself is unchanged.
 - A redirected import (`importSourceDir`) can name its own key (`importSecret`), which is how data from my previous
   home-made browser was brought in through the Arc importer.
+
+## Where the ideas come from
+
+- **[Ardia](https://github.com/ardia-browser/ardia)** is the base: every line of the browser that is not listed above
+  is theirs.
+- **[Arc](https://arc.net)** is the habit this browser is shaped around: spaces, pinned tabs, ⌘D, the Clear button,
+  per-space colours. No Arc code, artwork or name is used.
+- **[Yab](https://github.com/yetanotherbrowser/yab)** and **[Zen](https://github.com/zen-browser/desktop)** were read
+  closely when choosing a base, and I keep watching them for ideas: Yab for how an agent can work in tabs of its own
+  and how a terminal drives the browser, Zen for its compact layouts. Nothing from either is in this repository yet,
+  as code or as a finished feature; when an idea of theirs lands here it will be re-implemented and named in this
+  list.
+- The Assistant panel follows the idea of Dia's side panel.
 
 ## What it does not have
 

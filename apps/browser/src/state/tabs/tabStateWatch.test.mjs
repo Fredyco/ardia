@@ -12,6 +12,7 @@ const S = () => useBrowser.getState();
 
 function session(plain) {
   S().hydrate({});
+  S().updateSettings({ fadeUnloadedTabs: false });
   const w = S().createWindow({ url: "https://a.com/" });
   const ids = [S().windows[w].tabIds[0]];
   for (let i = 0; i < plain; i++) ids.push(S().newTab(w, { url: `https://site${i % 7}.com/p/${i}`, background: true }));

@@ -126,7 +126,7 @@ export const SETTING_SPECS = {
   windowButtons: oneOf(["native", "trafficLights", "hidden"], "native"),
   glassTintWithTheme: flag(false, SYNCED),
   glassTintAmount: fraction(0.8, SYNCED),
-  fadeUnloadedTabs: flag(false, SYNCED),
+  fadeUnloadedTabs: flag(true, SYNCED),
   strikeSleepingTabs: flag(false, SYNCED),
   warnBeforeClosingTabGroup: flag(true, SYNCED),
   batterySaverWhen: oneOf(["lowBattery", "unplugged", "never"], "lowBattery"),

@@ -11,6 +11,8 @@ import { DOWNLOADS_BUTTON } from "./tokens";
 import { noteDownloadsPanelToggle } from "../../state/telemetry/downloadsPanelCauses";
 import { openDownloadsMenu } from "../../state/downloads/downloadsMenu";
 import { DOWNLOADS_BUTTON_TEST_ID } from "./downloadsButtonId";
+import { useDownloadingSteps } from "../../state/downloads/hooks";
+import { DownloadRing } from "./DownloadRing";
 
 const downloadsButtons = new Map<string, Set<View>>();
 
@@ -32,6 +34,7 @@ const DOWNLOADS_HIT = perLook(() => ({ width: SIDEBAR_FOOTER_DOWNLOADS.size, hei
 export function DownloadsButton({ windowId }: { windowId: string }) {
   const open = useWindowUiOf(windowId, (ui) => !!ui?.downloadsOpen);
   const hint = useShortcutHint("downloads");
+  const lit = useDownloadingSteps(windowId, DOWNLOADS_BUTTON.ringSteps);
   const view = useRef<View>(null);
   const pressedAt = useRef<number | undefined>(undefined);
   useEffect(() => {
@@ -52,8 +55,10 @@ export function DownloadsButton({ windowId }: { windowId: string }) {
     }}>
       <ContextMenuArea testID={DOWNLOADS_BUTTON_TEST_ID} onContextMenu={() => void openDownloadsMenu(windowId)}>
         <Button variant="icon"
-          icon="arrow.down.circle"
-          glyph={DOWNLOADS_BUTTON.icon}
+          icon={lit === null ? "arrow.down.circle" : "arrow.down"}
+          glyph={lit === null ? DOWNLOADS_BUTTON.icon : DOWNLOADS_BUTTON.ringGlyph}
+          weight={lit === null ? undefined : "semibold"}
+          badge={lit === null ? null : <DownloadRing lit={lit} box={SIDEBAR_FOOTER_DOWNLOADS.size} />}
           hit={DOWNLOADS_HIT()}
           active={open}
           tooltip={open ? undefined : withShortcut("Downloads", hint)}

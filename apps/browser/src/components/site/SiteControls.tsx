@@ -39,6 +39,7 @@ import { isWebPageUrl } from "../../lib/url";
 import { PLATFORM_FEATURES } from "../../lib/platformFeatures";
 import { DEVELOPER_BAR_IN_CORE, canChooseDeveloperMode, setDeveloperMode, useDeveloperMode } from "../../state/site/developerMode";
 import { SiteSwitchRows } from "../plugins/SiteSwitchRows";
+import { hiddenElementsOn, startHidingElement, useHiddenElements } from "../../state/site/hiddenElements";
 import { ALL_UNREAD_TITLE, canChooseSiteUnread, isUnreadSiteHidden, setSiteUnreadShown, showUnreadCounts } from "../../state/tabs/unreadSites";
 
 type Expanded = "connection" | "more" | null;
@@ -69,6 +70,8 @@ export function SiteControlsPanel({
   const [blocker, setBlocker] = useState<SiteBlocker | null>(null);
   const [expanded, setExpanded] = useState<Expanded>(null);
   const [cleared, setCleared] = useState<string | null>(null);
+  const hidingChanges = useHiddenElements((s) => s.changes);
+  const [hiddenCount, setHiddenCount] = useState<number | null>(null);
   const shareTile = useRef<View>(null);
   const url = tab?.url ?? "";
   const origin = siteOrigin(url);
@@ -101,6 +104,14 @@ export function SiteControlsPanel({
       live = false;
     };
   }, [origin, profile, webkitPage]);
+
+  useEffect(() => {
+    let live = true;
+    void hiddenElementsOn(tabId).then((found) => live && setHiddenCount(found ? found.elements.length : null));
+    return () => {
+      live = false;
+    };
+  }, [tabId, url, pageEngine, hidingChanges]);
 
   if (!tab) return null;
 
@@ -157,7 +168,6 @@ export function SiteControlsPanel({
 
   const findable = isWebPageUrl(url);
   const engineChoice = offersEngineChoice();
-  const castTile = !video && !!origin;
   const tiles = [
     canShare(tab) ? <ActionTile key="share" ref={shareTile} icon="square.and.arrow.up" label="Share…" onPress={share} /> : null,
     <ActionTile
@@ -180,6 +190,17 @@ export function SiteControlsPanel({
         }}
       />
     ) : null,
+    findable ? (
+      <ActionTile
+        key="devTools"
+        icon="hammer"
+        label="Developer Tools"
+        onPress={() => {
+          close();
+          void webviews.get(tabId)?.showDevTools("toggle");
+        }}
+      />
+    ) : null,
     video ? (
       <ActionTile
         key="pip"
@@ -191,8 +212,6 @@ export function SiteControlsPanel({
           close();
         }}
       />
-    ) : castTile ? (
-      <ActionTile key="cast" icon="tv.and.mediabox" label="Cast…" onPress={cast} />
     ) : null,
   ].filter(Boolean);
 
@@ -233,6 +252,18 @@ export function SiteControlsPanel({
               <SettingRow icon="hammer" title="Developer Mode" value={developerMode ? "On" : "Off"} on={developerMode} onPress={() => setDeveloperMode(url, !developerMode)} />
             ) : null}
             <SiteSwitchRows tabId={tabId} url={url} />
+            {hiddenCount !== null ? (
+              <SettingRow
+                icon="eye.slash"
+                title="Hide an Element…"
+                value={hiddenCount ? `${hiddenCount} hidden on this site` : "None hidden"}
+                on={hiddenCount > 0}
+                onPress={() => {
+                  close();
+                  void startHidingElement(tabId);
+                }}
+              />
+            ) : null}
             {engineChoice && switchable ? <SettingRow icon={ENGINE_SYMBOLS[pageEngine]} title="Opens in" value={opensIn} on={!!engineRule} onPress={() => void pickEngine()} /> : null}
             {shownPermissions.map((p) => (
               <SettingRow
@@ -264,7 +295,7 @@ export function SiteControlsPanel({
           <>
             <MenuSeparator />
             <MenuRow icon="plus.magnifyingglass" title="Zoom" accessory={<ZoomStepper tabId={tabId} zoom={tab.zoom} />} />
-            {origin && !castTile ? <MenuRow icon="tv.and.mediabox" title="Cast…" onPress={cast} /> : null}
+            {origin ? <MenuRow icon="tv.and.mediabox" title="Cast…" onPress={cast} /> : null}
             {engineChoice && origin && switchable ? (
               <MenuRow
                 icon={ENGINE_SYMBOLS[otherEngine(pageEngine)]}

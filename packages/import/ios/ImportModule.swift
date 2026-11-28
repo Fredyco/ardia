@@ -29,6 +29,12 @@ public class ImportModule: Module, ImportNative {
     if let fixed = LaunchConfig.shared.testValue("importSecret") {
       return { _, _ in Data(fixed.utf8) }
     }
+    // Personal fork: a launch that points the importer at another folder (importSourceDir) can also name the key
+    // for that folder. The folder is one the owner made himself (his old browser's data, converted), not the real
+    // browser the Keychain item belongs to, so there is nothing for the Keychain to unlock.
+    if LaunchConfig.shared.instance("importSourceDir") != nil, let fixed = LaunchConfig.shared.instance("importSecret") {
+      return { _, _ in Data(fixed.utf8) }
+    }
     return SafeStorageKeychain.secret
   }()
 

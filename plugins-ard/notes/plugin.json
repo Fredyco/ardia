@@ -1,0 +1,18 @@
+{
+  "manifest": 2,
+  "name": "ard-notes",
+  "title": "Notes",
+  "description": "Plain notes in a panel beside the page, kept on this Mac.",
+  "version": "0.1.0",
+  "icon": "note.text",
+  "main": "dist/index.js",
+  "permissions": { "tabs": "read", "storage": true },
+  "contributes": {
+    "commands": [
+      { "name": "open", "title": "Open Notes", "icon": "note.text", "keywords": ["note", "catatan", "easel"] },
+      { "name": "new", "title": "New Note", "icon": "square.and.pencil" }
+    ],
+    "toolbar": [{ "id": "notes", "title": "Notes", "icon": "note.text", "command": "open" }],
+    "panels": [{ "id": "notes", "title": "Notes", "icon": "note.text", "mode": "sidecar", "view": "notes", "retainContext": true }]
+  }
+}

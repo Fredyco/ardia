@@ -1,4 +1,5 @@
 import { CONFLUENCE_CQL, DRIVE_QUERY, mapBitbucket, mapConfluence, mapDrive, mapNotion, NOTION_SEARCH_BODY, type BitbucketPR, type BitbucketStatuses, type ConfluenceSearch, type DriveFiles, type NotionSearch, type NotionUsers } from "./documents";
+import { FEED_SYMBOL, fetchFeed } from "./feed";
 import { createGithubClient } from "./githubClient";
 import { asSecret, sameSecret } from "@ardia/core";
 import { basic, bearer, deleteSecret, endpoints, form, getSecret, googleTokensOf, request, setSecret as keychainSaveToken, storedGoogleTokens, type GoogleTokens, type LiveToken } from "./net";
@@ -199,7 +200,15 @@ const gdrive: LiveSource = {
   },
 };
 
-export const SOURCES: Record<LiveSourceId, LiveSource> = { github, bitbucket, notion, confluence, gdrive };
+const rss: LiveSource = {
+  id: "rss",
+  name: "RSS / Atom Feed",
+  kind: "documents",
+  site: "",
+  fetch: (folder) => fetchFeed(folder),
+};
+
+export const SOURCES: Record<LiveSourceId, LiveSource> = { github, bitbucket, notion, confluence, gdrive, rss };
 
 const account = (login: string, name: string | null, avatar: string | null): LiveAccount => ({ login, name, avatar, connectedAt: Date.now() });
 
@@ -294,5 +303,6 @@ export async function disconnect(source: LiveSourceId): Promise<boolean> {
 }
 
 export function liveFolderIcon(folder: LiveFolder): { site: string; icon: string | null } {
-  return { site: SOURCES[folder.sources[0] ?? "github"].site, icon: folder.icon ?? (folder.sources.length > 1 && folder.kind === "documents" ? symbolIcon("doc.text") : null) };
+  const feed = folder.sources[0] === "rss";
+  return { site: SOURCES[folder.sources[0] ?? "github"].site, icon: folder.icon ?? (feed ? symbolIcon(FEED_SYMBOL) : folder.sources.length > 1 && folder.kind === "documents" ? symbolIcon("doc.text") : null) };
 }

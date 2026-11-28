@@ -15,7 +15,7 @@ import type { SavedObject } from "../../lib/savedDocument";
 import type { JsonSchema } from "../../lib/jsonSchema";
 import { isOwnEndpointList, MAX_OWN_ENDPOINTS } from "../../lib/pluginNetwork";
 import { PROVIDERS_SCHEMA } from "../omnibox/providerSchema";
-import { COMMAND_BAR_START_SCHEMA, isCommandBarStart, type CommandBarStart } from "../omnibox/commandBarStart";
+import { COMMAND_BAR_START_SCHEMA, isCommandBarStart, isSnippetList, SNIPPETS_SCHEMA, type CommandBarStart, type Snippet } from "../omnibox/commandBarStart";
 import { PRESS_MOTIONS } from "../../lib/pressMotion";
 import { READER_FONTS, READER_SIZE_NAMES } from "../reader/tokens";
 import { noteSettingChoices } from "../telemetry/settingChoices";
@@ -105,6 +105,7 @@ export const SETTING_SPECS = {
   neverTranslateSites: shaped<Record<string, string[]>>({}, (v) => isRecordOf(v, isStringList), recordOf(STRING_LIST)),
   developerModeSites: shaped<Record<string, boolean>>({}, (v) => isRecordOf(v, (on) => typeof on === "boolean"), recordOf({ type: "boolean" }), SYNCED),
   siteStyles: shaped<Record<string, string>>({}, (v) => isRecordOf(v, isString), recordOf({ type: "string" })),
+  snippets: shaped<Snippet[]>([], isSnippetList, SNIPPETS_SCHEMA),
   autoPictureInPicture: flag(true, SYNCED),
   playingNowAcrossProfiles: flag(false, SYNCED),
   sidebarMediaControls: flag(true, SYNCED),

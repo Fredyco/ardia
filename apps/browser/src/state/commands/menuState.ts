@@ -17,6 +17,7 @@ import { isInternalTab } from "../pages/urls";
 import type { PageState } from "../tabs/pageState";
 import { muteState, muteTitle } from "../tabs/mute";
 import { sidebarMenuState } from "../sidebar/commands";
+import { windowUndoTitle } from "../sidebar/windowUndo";
 import { LITTLE_ARDIA_DISABLED_COMMANDS, PAGE_COMMANDS, PAGE_COMMANDS_OFF_INTERNAL_PAGES, settingChecks, UNAVAILABLE_COMMANDS, WINDOW_COMMANDS } from "../commands/commandCatalog";
 import { extensionMenu } from "../extensions/actions";
 import type { InstalledExtension } from "../extensions/store";
@@ -116,6 +117,8 @@ export function menuState(s: BrowserState, liveOfTab = (id: string) => shownLive
   if (!showBookmarks) disabled.push(...BOOKMARK_COMMANDS);
   if (!s.closedTabs.length && !s.closedWindows.length && !s.closedGroups.length) disabled.push("reopenClosedTab");
   if (!s.closedWindows.length) disabled.push("reopenClosedWindow");
+  const undoTitle = windowId ? windowUndoTitle(s, windowId) : null;
+  if (!undoTitle) disabled.push("undoSidebarChange");
 
   const checked = settingChecks(s.settings);
   if (s.settings.addressBar === "sidebar") checked.push("toggleAddressBar");
@@ -128,6 +131,7 @@ export function menuState(s: BrowserState, liveOfTab = (id: string) => shownLive
   if (w && !tabsShownIn(s, w.id)) checked.push("toggleSidebar");
 
   const titles: Record<string, string> = {};
+  if (undoTitle) titles.undoSidebarChange = undoTitle;
   if (tab?.pin) titles.togglePin = togglePinTitle(tab);
   if (isPinnedRow(tab)) titles["togglePin:tile"] = "Move to Top Apps";
   else disabled.push("togglePin:tile");

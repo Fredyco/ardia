@@ -1,5 +1,6 @@
 import { reveal, type Secret } from "@ardia/core";
 import { mapBitbucket, mapConfluence, mapDrive, mapNotion, type BitbucketPR, type BitbucketStatuses, type ConfluenceSearch, type DriveFiles, type NotionSearch, type NotionUsers } from "../../browser/src/state/live/documents";
+import { FEED_SYMBOL, fetchFeed } from "../../browser/src/state/live/feed";
 import { createGithubClient } from "../../browser/src/state/live/githubClient";
 import { live, setAccount, updateConfig } from "../../browser/src/state/live/store";
 import { LiveError, type CompletionState, type LiveAccount, type LiveFolder, type LiveSourceId } from "../../browser/src/state/live/types";
@@ -108,7 +109,15 @@ export function linuxLiveSources(client: LiveClient) {
     },
   };
 
-  const SOURCES: Record<LiveSourceId, LiveSource> = { github, bitbucket, notion, confluence, gdrive };
+  const rss: LiveSource = {
+    id: "rss",
+    name: "RSS / Atom Feed",
+    kind: "documents",
+    site: "",
+    fetch: (folder) => fetchFeed(folder),
+  };
+
+  const SOURCES: Record<LiveSourceId, LiveSource> = { github, bitbucket, notion, confluence, gdrive, rss };
 
   async function connectGithub(token: string) {
     const json = await client.connect<{ data?: { viewer?: Viewer } }>("github", { token: token.trim() });
@@ -177,7 +186,7 @@ export function linuxLiveSources(client: LiveClient) {
   }
 
   function liveFolderIcon(folder: LiveFolder): { site: string; icon: string | null } {
-    return { site: SOURCES[folder.sources[0] ?? "github"].site, icon: folder.icon ?? (folder.sources.length > 1 && folder.kind === "documents" ? "symbol:doc.text" : null) };
+    return { site: SOURCES[folder.sources[0] ?? "github"].site, icon: folder.icon ?? (folder.sources[0] === "rss" ? `symbol:${FEED_SYMBOL}` : folder.sources.length > 1 && folder.kind === "documents" ? "symbol:doc.text" : null) };
   }
 
   return { SOURCES, connectGithub, startGithubDeviceFlow, connectBitbucket, connectNotion, connectConfluence, connectGoogle, disconnect, liveFolderIcon };

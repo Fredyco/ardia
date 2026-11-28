@@ -23,6 +23,7 @@ import { useTabs } from "../../state/tabs/hooks";
 import { defaultSearchEngine, searchEngines } from "../../state/settings/settings";
 import type { Bookmarks } from "../../state/browser/types";
 import { currentBarActions } from "../../state/omnibox/barActions";
+import { currentSnippetSuggestions } from "../../state/omnibox/snippets";
 import { useBangs } from "../../state/omnibox/bangs";
 import { useBarExtensions } from "./extensions";
 import { historyHosts } from "../../state/omnibox/knownHosts";
@@ -135,7 +136,8 @@ export function useSuggestions({
   const bangs = useBangs(active && !scope && query.includes("!"));
   const bang = useMemo(() => (bangs ? findBang(query, bangs) : null), [bangs, query]);
   const asked = query.replace(/^\?/, "").trim();
-  const remoteQuery = active && suggestionsOn && remoteAllowed && asked && !bang && !hasKnownScheme(asked) && scope?.kind !== "history" && scope?.kind !== "provider" && suggestRequestUrl(fromEngine, asked) ? asked : null;
+  const snippets = useMemo(() => (active && !scope ? currentSnippetSuggestions(query) : null), [active, scope, query]);
+  const remoteQuery = active && suggestionsOn && remoteAllowed && asked && !bang && !snippets && !hasKnownScheme(asked) && scope?.kind !== "history" && scope?.kind !== "provider" && suggestRequestUrl(fromEngine, asked) ? asked : null;
   const sitesShown = !scope;
   const asking = remoteQuery === null ? "" : `${suggestProfile}\n${sitesShown}\n${fromEngine.id}\n${query}`;
   if (attempts.current.asking !== asking) attempts.current = { asking, count: attempts.current.count + 1 };
@@ -174,6 +176,7 @@ export function useSuggestions({
 
   const result = useMemo(() => {
     if (!active || (!query && scope?.kind !== "provider")) return EMPTY;
+    if (snippets) return snippets;
     const started = performance.now();
     const built = during("omniboxSuggest", () => buildSuggestions(text, source, {
       engine,
@@ -193,7 +196,7 @@ export function useSuggestions({
     }));
     barFieldMarks.suggestions(performance.now() - started, text.length);
     return built;
-  }, [active, text, query, source, engine, remoteList, remoteSites, windowId, extensions, shortcuts, menuBar, currentTabId, currentUrl, scope, preventInline, switchToOpenTab, remotePending, bangs, providers]);
+  }, [active, text, query, source, engine, remoteList, remoteSites, windowId, extensions, shortcuts, menuBar, currentTabId, currentUrl, scope, preventInline, switchToOpenTab, remotePending, bangs, providers, snippets]);
   const siteListed = !scope && remoteSites.some((site) => result.items.some((i) => i.kind === "page" && i.url === site.url && !i.tabId));
   useEffect(() => {
     if (siteListed) noteSiteSuggestionShown();

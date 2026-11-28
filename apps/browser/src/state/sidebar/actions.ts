@@ -28,6 +28,8 @@ import type { BookmarkFolderChoice } from "./menuParts";
 import { DEFAULT_SIDEBAR_WIDTH } from "../../lib/windowLayout";
 import { activeLook } from "../../lib/activeLook";
 import { measureRow, setSidebarUi, sidebarUi, type Target } from "./sidebarUi";
+import { undoably } from "./layoutUndo";
+import { noteUndoable } from "./windowUndo";
 
 const store = () => useBrowser.getState();
 
@@ -123,7 +125,7 @@ export async function startRename(windowId: string, target: Target) {
         confirmTitle: "Update",
         windowId,
       });
-      if (name !== null) foreignWriteHooks.around(() => store().updateTab(tab.id, { customTitle: name }));
+      if (name !== null) foreignWriteHooks.around(() => renameTab(tab.id, name));
       return;
     }
     const group = groupOf(s, tab.id);
@@ -147,15 +149,41 @@ async function renameGroupInSheet(windowId: string, groupId: string) {
     confirmTitle: "Update",
     windowId,
   });
-  if (name !== null && store().groups[groupId]) foreignWriteHooks.around(() => store().updateGroup(groupId, { name: name.trim() }));
+  if (name !== null && store().groups[groupId]) foreignWriteHooks.around(() => renameGroup(groupId, name.trim()));
+}
+
+export function renameTab(tabId: string, customTitle: string | null) {
+  const before = store().tabs[tabId];
+  if (!before) return;
+  store().updateTab(tabId, { customTitle });
+  const named = store().tabs[tabId]?.customTitle ?? null;
+  const earlier = before.customTitle;
+  if (named === (earlier ?? null)) return;
+  noteUndoable(before.windowId, {
+    title: "Rename",
+    canUndo: (s) => !!s.tabs[tabId] && (s.tabs[tabId]!.customTitle ?? null) === named,
+    undo: () => store().updateTab(tabId, { customTitle: earlier }),
+  });
+}
+
+export function renameGroup(groupId: string, name: string) {
+  const before = store().groups[groupId];
+  if (!before) return;
+  store().updateGroup(groupId, { name });
+  if (store().groups[groupId]?.name !== name || before.name === name) return;
+  noteUndoable(before.windowId, {
+    title: "Rename",
+    canUndo: (s) => s.groups[groupId]?.name === name,
+    undo: () => store().updateGroup(groupId, { name: before.name }),
+  });
 }
 
 export function commitRename(target: Target, text: string) {
   const name = text.trim();
   if (target.kind === "tab") {
     const tab = store().tabs[target.id];
-    if (tab) store().updateTab(tab.id, { customTitle: name && name !== tab.title ? name : null });
-  } else store().updateGroup(target.id, { name });
+    if (tab) renameTab(tab.id, name && name !== tab.title ? name : null);
+  } else renameGroup(target.id, name);
   endRename(target);
 }
 
@@ -177,7 +205,7 @@ export function setIcon(target: Target, icon: string | null) {
 }
 
 export function newGroupWithSelection(windowId: string, ids = selectedTabIds(store(), windowId)) {
-  const groupId = store().groupTabs(ids.filter((id) => pinSection(store().tabs[id]) !== "tile"));
+  const groupId = undoably(windowId, () => store().groupTabs(ids.filter((id) => pinSection(store().tabs[id]) !== "tile")));
   if (groupId && sidebarShows(windowId)) void startRename(windowId, { kind: "group", id: groupId });
   return groupId;
 }

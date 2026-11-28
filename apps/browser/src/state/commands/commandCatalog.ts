@@ -34,6 +34,7 @@ export const COMMANDS = {
   newLittleArdia: { title: "New Little Ard Window", keys: ["⌥⌘N"] },
   toggleOpenLinksInLittleArdia: { title: "Open Links from Other Apps in Main Window" },
   reopenClosedTab: { title: "Reopen Closed Tab", symbol: "arrow.uturn.backward", keys: ["⇧⌘T"], littleArdia: "page" },
+  undoSidebarChange: { title: "Undo Last Sidebar Change", symbol: "arrow.uturn.backward", littleArdia: "page" },
   reopenClosedWindow: { title: "Reopen Closed Window" },
   restoreClosed: { littleArdia: "page" },
   clearRecentlyClosed: { title: "Clear Recently Closed", symbol: "trash", ...appWide },

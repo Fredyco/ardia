@@ -61,6 +61,12 @@ Based on Ardia **v0.2.49** (Chromium 158). Work happens on the [`ard`](../../tre
 - Style This Site: a row in the site controls opens a small editor for CSS that is added to every page of that site.
 - "Page not working?": reload a site three times within 20 seconds while its ads are blocked, and a notice offers to
   allow ads on that site.
+- One undo for the window: with "⌘Z reopens closed tabs" on, ⌘Z outside a text field takes back the last sidebar
+  change in that window (close, pin or unpin, move, group or ungroup, rename, clear). The same thing is the
+  command Undo Last Sidebar Change, which has no key of its own.
+- Snippets: text saved under `snippets` in `config.json` is listed in the command bar after a `;`, and Return
+  copies it.
+- RSS / Atom Feed is a kind of live folder: give it an https feed address and it lists the newest 20 entries.
 
 **Building without the upstream project's infrastructure**
 - One workflow (`.github/workflows/ard-build.yml`) builds an unsigned Mac app on a GitHub-hosted runner. The app is
@@ -78,9 +84,10 @@ Based on Ardia **v0.2.49** (Chromium 158). Work happens on the [`ard`](../../tre
 - **[Arc](https://arc.net)** is the habit this browser is shaped around: spaces, pinned tabs, ⌘D, the Clear button,
   per-space colours. No Arc code, artwork or name is used.
 - **[Yab](https://github.com/yetanotherbrowser/yab)** and **[Zen](https://github.com/zen-browser/desktop)** were read
-  closely when choosing a base, and I keep watching them for ideas. Three have landed so far: Copy Picture of Page
-  and the "Page not working?" offer follow ideas seen in Yab, and Style This Site follows the idea of Zen's and Arc's
-  "boosts". All three are re-implementations written for this code base; no code from Yab, Zen or Arc is in this
+  closely when choosing a base, and I keep watching them for ideas. Six have landed so far: Copy Picture of Page,
+  the "Page not working?" offer, the window's one undo and the command bar's snippets follow ideas seen in Yab;
+  Style This Site follows the idea of Zen's and Arc's "boosts", and the RSS / Atom live folder follows Zen's live
+  folders. All six are re-implementations written for this code base; no code from Yab, Zen or Arc is in this
   repository.
 - The Assistant panel follows the idea of Dia's side panel.
 

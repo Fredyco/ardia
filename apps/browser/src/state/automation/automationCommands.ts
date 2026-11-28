@@ -11,6 +11,7 @@ export const AUTOMATION: Readonly<Record<BrowserCommand, AutomationDecision>> = 
   newLittleArdia: "run",
   toggleOpenLinksInLittleArdia: "run",
   reopenClosedTab: "run",
+  undoSidebarChange: "run",
   reopenClosedWindow: "run",
   restoreClosed: "needsArgument",
   clearRecentlyClosed: "run",

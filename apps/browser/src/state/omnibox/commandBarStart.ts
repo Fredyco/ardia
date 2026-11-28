@@ -2,6 +2,8 @@ import type { JsonSchema } from "../../lib/jsonSchema";
 import { isFields } from "../../lib/decode";
 import type { TabPin } from "../browser/types";
 
+export { isSnippetList, SNIPPETS_SCHEMA, type Snippet } from "./snippetList";
+
 export type CommandBarStart = { openTabs?: { hidePinned?: boolean; hideTopApps?: boolean; limit?: number } };
 
 const COMMAND_BAR_START_MAX_TABS = 20;

@@ -41,6 +41,7 @@ const DEFS: ActionDef[] = [
   { command: "closeAllTabs", keywords: ["clear unpinned tabs", "close unpinned tabs", "clear today"] },
   { command: "closeDuplicateTabs", keywords: ["close duplicate tabs", "dedupe", "deduplicate tabs", "duplicates", "remove duplicate tabs"], needs: "duplicates" },
   { command: "reopenClosedTab", keywords: ["undo close", "restore tab"] },
+  { command: "undoSidebarChange", keywords: ["undo", "undo move", "undo pin", "undo rename", "take back"] },
   {
     command: "togglePin",
     title: ({ tab }) => (isPinnedRow(tab) ? "Unpin Tab" : tab?.pin ? "Unpin from Top Apps" : "Move to Top Apps"),

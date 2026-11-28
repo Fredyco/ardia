@@ -18,6 +18,7 @@ export function tidy(windowId: string, scope: TidyScope, profileId?: string) {
   const moved = scope === "pins" ? `Tidied ${plural(done.moved, "Pin")} into ${plural(done.groups, "Folder")}` : `Tidied ${plural(done.moved, "Tab")} into ${plural(done.groups, "Group")}`;
   const pinsAfter = pinStatesOf(useBrowser.getState(), done);
   showUndoToast(windowId, done.moved ? moved : duplicates, "sparkles", {
+    act: "Tidy",
     message: done.moved && duplicates ? duplicates : undefined,
     undo: () => {
       useBrowser.setState((s) => untidying(s, done));

@@ -16,6 +16,8 @@ import { PINNED_FOLD_TITLES, pinnedCollapsed, togglePinnedFold } from "./pinnedF
 import { setSidebarUi } from "./sidebarUi";
 import { tidy } from "./tidyUi";
 import { sortTabs } from "./sortTabsUi";
+import { undoably } from "./layoutUndo";
+import { undoLastChange } from "./windowUndo";
 import { variantArg } from "../commands/commandCatalog";
 import { switcherStep } from "./switcher";
 import type { ByUser } from "../tabs/closeActivation";
@@ -79,7 +81,10 @@ export function runSidebarCommand(command: BrowserCommand, arg: string | null, w
       if (tabId) void openIconPicker(windowId, { kind: "tab", id: tabId });
       return true;
     case "togglePinnedRow":
-      togglePinnedRows(windowId);
+      undoably(windowId, () => togglePinnedRows(windowId));
+      return true;
+    case "undoSidebarChange":
+      undoLastChange(windowId);
       return true;
     case "toggleAssistantPanel":
       if (!closePluginPanel(windowId, ASSISTANT_PLUGIN, ASSISTANT_PANEL).ok) openPluginPanel(windowId, ASSISTANT_PLUGIN, ASSISTANT_PANEL);

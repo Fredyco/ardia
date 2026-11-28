@@ -1,6 +1,6 @@
 import type { GroupColor } from "../browser/types";
 
-export type LiveSourceId = "github" | "bitbucket" | "notion" | "confluence" | "gdrive";
+export type LiveSourceId = "github" | "bitbucket" | "notion" | "confluence" | "gdrive" | "rss";
 export type LiveFolderKind = "pullRequests" | "documents";
 
 export type LiveFolder = {
@@ -20,6 +20,7 @@ export type LiveFolder = {
   createdAt: number;
   after?: string | null;
   color?: GroupColor | null;
+  feedUrl?: string;
 };
 
 export type PullRequestSection = "authored" | "review" | "team";

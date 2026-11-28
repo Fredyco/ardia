@@ -6,6 +6,7 @@ import { groupOf } from "../pins/tabGrouping";
 import { innermostGroupOf } from "../groups/groupNesting";
 import { withSplitRows } from "../splits/splits";
 import { bookmarkTabs, copyUrls, newGroupWithSelection } from "./actions";
+import { undoably } from "./layoutUndo";
 import { noteSelectionRemovedFromGroups } from "../telemetry/usage";
 import { bookmarksShown } from "../bookmarks/visibility";
 import { bookmarkFolderItems, groupItems, hintWhen, profileItems, sections, windowItems, withAlternate, type Destination } from "./menuParts";
@@ -95,15 +96,15 @@ export async function openMultiMenu(windowId: string, shown: string[]) {
   const here = (list: string[]) => list.filter((id) => s.tabs[id]?.windowId === windowId);
   const ids = here(shown);
   if (!choice || !ids.length) return;
-  if (typeof choice !== "string") sendTabs(windowId, ids, f.tabs[0]!.profileId, choice);
-  else if (choice === "unpin") s.pinTabs(ids, false);
-  else if (choice === "pinTiles") s.pinTabs(ids, true, false);
-  else if (choice === "pinRows") s.pinTabs(ids, true, true);
+  if (typeof choice !== "string") undoably(windowId, () => sendTabs(windowId, ids, f.tabs[0]!.profileId, choice));
+  else if (choice === "unpin") undoably(windowId, () => s.pinTabs(ids, false));
+  else if (choice === "pinTiles") undoably(windowId, () => s.pinTabs(ids, true, false));
+  else if (choice === "pinRows") undoably(windowId, () => s.pinTabs(ids, true, true));
   else if (choice === "duplicate") ids.forEach((id) => store().duplicateTab(id));
   else if (choice === "newGroup") newGroupWithSelection(windowId, ids);
   else if (choice === "ungroup") {
     const leaving = withSplitRows(s, ids).filter((id) => innermostGroupOf(s.groups, id)).length;
-    s.removeTabsFromGroup(ids);
+    undoably(windowId, () => s.removeTabsFromGroup(ids));
     noteSelectionRemovedFromGroups(leaving, consent);
   } else if (choice === "copy") copyUrls(ids, false);
   else if (choice === "copyMd") copyUrls(ids, true);

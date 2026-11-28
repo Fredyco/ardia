@@ -1,7 +1,7 @@
 import { isFields } from "../../lib/decode";
 import { withDeadline } from "../../lib/deadline";
 import { allowedHostsOf, type PluginManifest } from "../../lib/pluginManifest";
-import { matchesAllowedHost } from "../../lib/pluginNetwork";
+import { matchesAllowedHost, ownEndpointFor, OWN_ENDPOINT_TIMEOUT_MS } from "../../lib/pluginNetwork";
 import { pluginWebUrl } from "../../lib/pluginWebUrl";
 import { withoutFragment } from "../../lib/url";
 import { minimizedUrl } from "../../lib/urlParts";
@@ -82,7 +82,8 @@ export async function netFetch(m: PluginManifest, params: Record<string, unknown
   if (m.permissions.network === false) return failure("refused", "net.fetch needs the network permission.");
   const checked = pluginWebUrl(params.url);
   if ("problem" in checked) return failure("bad_request", `url ${checked.problem}.`);
-  if (!/^https:/i.test(checked.url) && checked.host !== LOOPBACK_FOR_TESTS) {
+  const own = ownEndpointFor(checked.url, useBrowser.getState().settings.pluginOwnEndpoints);
+  if (!/^https:/i.test(checked.url) && checked.host !== LOOPBACK_FOR_TESTS && !own) {
     notePlugin("plugin_net_refusals");
     return failure("refused", "net.fetch reaches only https addresses.");
   }
@@ -99,11 +100,12 @@ export async function netFetch(m: PluginManifest, params: Record<string, unknown
   const body = params.body as string | undefined;
   if (body !== undefined && new TextEncoder().encode(body).length > FETCH_LIMITS.bodyBytes) return failure("bad_request", `body is over ${FETCH_LIMITS.bodyBytes / 1024} KB.`);
   if (body !== undefined && (method === "GET" || method === "HEAD")) return failure("bad_request", `A ${method} request has no body.`);
-  const [least, most] = FETCH_LIMITS.timeoutMs;
+  const least = FETCH_LIMITS.timeoutMs[0];
+  const most = own ? OWN_ENDPOINT_TIMEOUT_MS : FETCH_LIMITS.timeoutMs[1];
   const given = params.timeoutMs;
   if (given !== undefined && (typeof given !== "number" || !Number.isInteger(given) || given < least || given > most)) return failure("bad_request", `timeoutMs is a whole number from ${least} to ${most}.`);
   notePlugin("plugin_net_fetches");
-  const answered = await hostFetch({ url: checked.url, method, headers, ...(body !== undefined ? { body } : {}), timeoutMs: (given as number | undefined) ?? FETCH_LIMITS.defaultTimeoutMs, allowedHosts });
+  const answered = await hostFetch({ url: checked.url, method, headers, ...(body !== undefined ? { body } : {}), timeoutMs: (given as number | undefined) ?? FETCH_LIMITS.defaultTimeoutMs, allowedHosts, ...(own ? { ownEndpoints: [own] } : {}) });
   if (!answered.ok) return failure("failed", answered.reason);
   const { ok: _ok, ...response } = answered;
   const reply = { result: response };

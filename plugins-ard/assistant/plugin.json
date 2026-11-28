@@ -1,0 +1,28 @@
+{
+  "manifest": 2,
+  "name": "ard-assistant",
+  "title": "Assistant",
+  "description": "A chat panel beside the page that answers through your own model proxy and can read the page you are on.",
+  "version": "0.1.0",
+  "icon": "sparkles",
+  "main": "dist/index.js",
+  "permissions": { "tabs": "read", "activePage": true, "secrets": true, "network": ["PROXY_HOST"] },
+  "contributes": {
+    "commands": [
+      { "name": "open", "title": "Open Assistant", "icon": "sparkles", "keywords": ["ai", "chat", "ask", "claude"] },
+      { "name": "summarize", "title": "Summarize This Page", "icon": "text.alignleft", "keywords": ["ai", "summary", "ringkas"] },
+      { "name": "new-chat", "title": "Assistant: New Chat", "icon": "square.and.pencil" }
+    ],
+    "toolbar": [{ "id": "assistant", "title": "Assistant", "icon": "sparkles", "command": "open" }],
+    "panels": [{ "id": "chat", "title": "Assistant", "icon": "sparkles", "mode": "sidecar", "view": "chat", "retainContext": true }],
+    "settings": {
+      "rows": [
+        { "key": "baseUrl", "title": "Proxy address", "description": "Like http://10.0.0.5:8317. A private address also has to be in pluginOwnEndpoints in config.json.", "type": "text", "default": "" },
+        { "key": "style", "title": "API style", "type": "choice", "default": "anthropic", "choices": [{ "value": "anthropic", "title": "Anthropic (/v1/messages)" }, { "value": "openai", "title": "OpenAI (/v1/chat/completions)" }] },
+        { "key": "model", "title": "Model", "type": "text", "default": "claude-opus" },
+        { "key": "apiKey", "title": "API key", "description": "Optional. Kept in the Keychain.", "type": "secret" },
+        { "key": "language", "title": "Answer in", "type": "choice", "default": "auto", "choices": [{ "value": "auto", "title": "The language of the question" }, { "value": "id", "title": "Indonesian" }, { "value": "en", "title": "English" }] }
+      ]
+    }
+  }
+}

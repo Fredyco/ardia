@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useRef, type ReactNode } from "react";
 import { Pressable, ScrollView, View, type ViewStyle } from "react-native";
 import type { PluginNode } from "../../lib/pluginProtocol";
 import { ActivitySpinner, Badge, Box, Button, Divider, EmptyState, monoFace, ProgressTrack, space, Symbol, Text, useTheme } from "../ui";
@@ -38,8 +38,18 @@ export function BoxNode({ node }: NodeProps) {
       <Children node={node} />
     </Box>
   );
+  if (p.scroll === "start" || p.scroll === "end") return <ScrollBox toEnd={p.scroll === "end"}>{box}</ScrollBox>;
   if (!isHandlerRef(p.onPress)) return box;
   return <Pressable onPress={() => fire(p.onPress)}>{box}</Pressable>;
+}
+
+function ScrollBox({ toEnd, children }: { toEnd: boolean; children: ReactNode }) {
+  const scroll = useRef<ScrollView>(null);
+  return (
+    <ScrollView ref={scroll} style={FLEX} onContentSizeChange={toEnd ? () => scroll.current?.scrollToEnd({ animated: false }) : undefined}>
+      {children}
+    </ScrollView>
+  );
 }
 
 export function TextNode({ node }: NodeProps) {

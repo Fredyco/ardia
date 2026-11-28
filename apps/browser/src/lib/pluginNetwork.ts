@@ -35,6 +35,34 @@ export function hostPatternProblem(pattern: unknown): string | null {
   return null;
 }
 
+// Personal fork: "own endpoints" are servers the owner of this Mac runs himself, written as IPv4:port in his settings.
+// A plugin request to exactly that address and port may use plain http and a private address. Loopback and link-local
+// addresses never qualify. The same rule is enforced again in PluginFetchPolicy.swift.
+export const MAX_OWN_ENDPOINTS = 8;
+export const OWN_ENDPOINT_TIMEOUT_MS = 300_000;
+
+export function isOwnEndpoint(entry: unknown): entry is string {
+  if (typeof entry !== "string") return false;
+  const found = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3}):(\d{1,5})$/.exec(entry);
+  if (!found) return false;
+  const numbers = found.slice(1).map(Number);
+  if (found.slice(1).some((part, index) => String(numbers[index]) !== part)) return false;
+  const [a, b, c, d, port] = numbers as [number, number, number, number, number];
+  if (a > 255 || b > 255 || c > 255 || d > 255 || port < 1 || port > 65535) return false;
+  return !(a === 0 || a === 127 || a >= 224 || (a === 169 && b === 254));
+}
+
+export const isOwnEndpointList = (value: unknown): value is string[] => Array.isArray(value) && value.length <= MAX_OWN_ENDPOINTS && value.every(isOwnEndpoint);
+
+export function ownEndpointFor(url: string, ownEndpoints: unknown): string | null {
+  if (!isOwnEndpointList(ownEndpoints) || !ownEndpoints.length) return null;
+  const found = /^(https?):\/\/([^/?#@]+)(?:[/?#]|$)/i.exec(url);
+  if (!found) return null;
+  const authority = found[2]!.toLowerCase();
+  const key = authority.includes(":") ? authority : `${authority}:${found[1]!.toLowerCase() === "https" ? 443 : 80}`;
+  return ownEndpoints.includes(key) ? key : null;
+}
+
 export const isHostPattern = (pattern: unknown): pattern is string => hostPatternProblem(pattern) === null;
 
 export function matchesAllowedHost(host: string, allowedHosts: readonly string[]): boolean {

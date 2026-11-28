@@ -17,6 +17,8 @@ export type BoxProps = {
   justify?: "start" | "center" | "end" | "between";
   wrap?: boolean;
   grow?: boolean;
+  /** Fills the room it is given and scrolls its children. "end" also keeps the newest child in view, as a chat does. */
+  scroll?: "start" | "end";
   background?: "none" | "subtle" | "raised" | "accent";
   radius?: Space;
   onPress?: Handler;

@@ -10,6 +10,7 @@ final class PluginHostFetch {
 
   private let allowedHosts: [String]
   private let allowLoopback: Bool
+  private let ownEndpoints: [String]
   private let timeout: TimeInterval
   private let queue = DispatchQueue(label: "ardia.plugins.fetch", qos: .userInitiated)
   private var hop: PluginHttpHop
@@ -24,9 +25,10 @@ final class PluginHostFetch {
   private var requestBytes = Data()
   private var keepAlive: PluginHostFetch?
 
-  private init(request: PluginFetchRequest, allowedHosts: [String], allowLoopback: Bool, reply: @escaping Reply) {
+  private init(request: PluginFetchRequest, allowedHosts: [String], allowLoopback: Bool, ownEndpoints: [String], reply: @escaping Reply) {
     self.allowedHosts = allowedHosts
     self.allowLoopback = allowLoopback
+    self.ownEndpoints = ownEndpoints
     self.timeout = request.timeout
     self.hop = PluginHttpHop(request)
     self.parser = PluginHttpParser(method: request.method, maxBody: PluginFetchPolicy.maxResponseBytes)
@@ -44,10 +46,12 @@ final class PluginHostFetch {
     let body = spec["body"] as? String
     let timeoutMs = (spec["timeoutMs"] as? NSNumber)?.intValue ?? 30000
     let loopback = PluginFetchPolicy.loopbackAllowed(isolated: LaunchConfig.shared.isolated, allowedHosts: allowedHosts)
-    let made = PluginFetchPolicy.request(url: url, method: method, headers: headers, body: body, timeoutMs: timeoutMs, allowedHosts: allowedHosts, allowLoopback: loopback)
+    let own = Array((spec["ownEndpoints"] as? [String] ?? []).prefix(PluginFetchPolicy.maxOwnEndpoints))
+    let made = PluginFetchPolicy.request(
+      url: url, method: method, headers: headers, body: body, timeoutMs: timeoutMs, allowedHosts: allowedHosts, allowLoopback: loopback, ownEndpoints: own)
     switch made {
     case .failure(let refusal): reply(failed(refusal.reason))
-    case .success(let request): PluginHostFetch(request: request, allowedHosts: allowedHosts, allowLoopback: loopback, reply: reply).start()
+    case .success(let request): PluginHostFetch(request: request, allowedHosts: allowedHosts, allowLoopback: loopback, ownEndpoints: own, reply: reply).start()
     }
   }
 
@@ -68,11 +72,11 @@ final class PluginHostFetch {
     return found
   }
 
-  static func vettedAddresses(for url: URL, allowLoopback: Bool) -> Result<[String], FolderRefusal> {
+  static func vettedAddresses(for url: URL, allowLoopback: Bool, ownEndpoints: [String] = []) -> Result<[String], FolderRefusal> {
     guard let raw = url.host else { return .failure(FolderRefusal(reason: "the address has no host")) }
     let host = PluginFetchPolicy.normalizedHost(raw)
     let resolved = PluginFetchPolicy.isIPLiteral(host) ? [] : addresses(of: host)
-    return PluginFetchPolicy.vettedAddresses(for: url, resolved: resolved, allowLoopback: allowLoopback)
+    return PluginFetchPolicy.vettedAddresses(for: url, resolved: resolved, allowLoopback: allowLoopback, ownEndpoints: ownEndpoints)
   }
 
   static func endpoint(_ address: String, port: Int) -> NWEndpoint? {
@@ -118,8 +122,9 @@ final class PluginHostFetch {
     guard reply != nil else { return }
     let url = hop.url
     let allowLoopback = allowLoopback
+    let ownEndpoints = ownEndpoints
     DispatchQueue.global(qos: .userInitiated).async {
-      let vetted = Self.vettedAddresses(for: url, allowLoopback: allowLoopback)
+      let vetted = Self.vettedAddresses(for: url, allowLoopback: allowLoopback, ownEndpoints: ownEndpoints)
       self.queue.async { self.open(vetted) }
     }
   }
@@ -207,7 +212,7 @@ final class PluginHostFetch {
     switch PluginHttpCodec.redirect(from: hop, status: response.status, location: response.values("location").first) {
     case .failure(let refusal): return finish(Self.failed(refusal.reason))
     case .success(let next):
-      if let problem = PluginFetchPolicy.checkRedirect(to: next.url, count: redirects, allowedHosts: allowedHosts, allowLoopback: allowLoopback) {
+      if let problem = PluginFetchPolicy.checkRedirect(to: next.url, count: redirects, allowedHosts: allowedHosts, allowLoopback: allowLoopback, ownEndpoints: ownEndpoints) {
         return finish(Self.failed(problem))
       }
       hop = next

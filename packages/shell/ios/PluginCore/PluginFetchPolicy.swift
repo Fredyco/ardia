@@ -25,8 +25,34 @@ enum PluginFetchPolicy {
   static let blockedSuffixes = [".localhost", ".local", ".internal", ".home.arpa", ".in-addr.arpa", ".ip6.arpa"]
   static let loopbackForTests = "127.0.0.1"
 
-  static func clampedTimeout(_ ms: Int) -> TimeInterval {
-    TimeInterval(min(maxTimeoutMs, max(minTimeoutMs, ms))) / 1000
+  static func clampedTimeout(_ ms: Int, most: Int = maxTimeoutMs) -> TimeInterval {
+    TimeInterval(min(most, max(minTimeoutMs, ms))) / 1000
+  }
+
+  // Personal fork: "own endpoints". The owner of this Mac lists, in his own settings, servers he runs himself as
+  // IPv4:port (for example a model proxy on his private network). A request to exactly that address and port may use
+  // plain http, may reach a private address, and may wait longer for the answer. Nothing else is relaxed: the plugin
+  // must still name the host in its manifest, and a redirect away from the endpoint gets the normal rules.
+  static let maxOwnEndpoints = 8
+  static let ownEndpointMaxTimeoutMs = 300_000
+
+  static func ownEndpointKey(_ entry: String) -> String? {
+    let parts = entry.split(separator: ":", omittingEmptySubsequences: false)
+    guard parts.count == 2, let port = Int(parts[1]), port >= 1, port <= 65535, String(port) == parts[1] else { return nil }
+    let octets = parts[0].split(separator: ".", omittingEmptySubsequences: false)
+    guard octets.count == 4, octets.allSatisfy({ o in !o.isEmpty && o.count <= 3 && o.utf8.allSatisfy { $0 >= 0x30 && $0 <= 0x39 } && Int(o)! <= 255 && String(Int(o)!) == o }) else { return nil }
+    // Loopback and link-local stay closed even to an own endpoint: other programs on this Mac and cloud metadata
+    // services live there.
+    let first = Int(octets[0])!, second = Int(octets[1])!
+    if first == 0 || first == 127 || first >= 224 || (first == 169 && second == 254) { return nil }
+    return "\(parts[0]):\(port)"
+  }
+
+  static func isOwnEndpoint(_ url: URL, _ ownEndpoints: [String]) -> Bool {
+    guard !ownEndpoints.isEmpty, let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https", let rawHost = url.host else { return false }
+    let port = url.port ?? (scheme == "https" ? 443 : 80)
+    let key = "\(normalizedHost(rawHost)):\(port)"
+    return ownEndpoints.prefix(maxOwnEndpoints).contains { ownEndpointKey($0) == key }
   }
 
   static func normalizedHost(_ host: String) -> String {
@@ -118,16 +144,17 @@ enum PluginFetchPolicy {
     isolated && allowedHosts.contains(loopbackForTests)
   }
 
-  static func check(_ url: URL, allowedHosts: [String], allowLoopback: Bool = false) -> String? {
+  static func check(_ url: URL, allowedHosts: [String], allowLoopback: Bool = false, ownEndpoints: [String] = []) -> String? {
     guard let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else { return "only https addresses can be fetched" }
     guard url.user == nil, url.password == nil else { return "the address carries a user name or password" }
     guard let rawHost = url.host, !rawHost.isEmpty else { return "the address has no host" }
-    if scheme == "http", !(allowLoopback && normalizedHost(rawHost) == loopbackForTests) { return "only https addresses can be fetched; plain http would send the request unencrypted" }
+    let own = isOwnEndpoint(url, ownEndpoints)
+    if scheme == "http", !own, !(allowLoopback && normalizedHost(rawHost) == loopbackForTests) { return "only https addresses can be fetched; plain http would send the request unencrypted" }
     guard rawHost.utf8.allSatisfy({ $0 > 0x20 && $0 < 0x7f }) else { return "the host isn't ASCII; send an international name as punycode (xn--)" }
     let host = normalizedHost(rawHost)
     if let port = url.port, port < 1 || port > 65535 { return "the port is out of range" }
     if isBlockedName(host) { return "\(host) is a local or internal name" }
-    if isBlockedAddress(host, allowLoopback: allowLoopback) { return "\(host) is a private, loopback or link-local address" }
+    if !own, isBlockedAddress(host, allowLoopback: allowLoopback) { return "\(host) is a private, loopback or link-local address" }
     guard hostAllowed(host, by: allowedHosts) else { return "\(host) isn't in this plugin's allowed hosts" }
     return nil
   }
@@ -150,10 +177,11 @@ enum PluginFetchPolicy {
   }
 
   static func request(
-    url raw: String, method rawMethod: String, headers: [String: String], body: String?, timeoutMs: Int, allowedHosts: [String], allowLoopback: Bool
+    url raw: String, method rawMethod: String, headers: [String: String], body: String?, timeoutMs: Int, allowedHosts: [String], allowLoopback: Bool, ownEndpoints: [String] = []
   ) -> Result<PluginFetchRequest, FolderRefusal> {
     guard raw.count <= 8192, let url = URL(string: raw) else { return .failure(FolderRefusal(reason: "the address isn't valid")) }
-    if let problem = check(url, allowedHosts: allowedHosts, allowLoopback: allowLoopback) { return .failure(FolderRefusal(reason: problem)) }
+    if let problem = check(url, allowedHosts: allowedHosts, allowLoopback: allowLoopback, ownEndpoints: ownEndpoints) { return .failure(FolderRefusal(reason: problem)) }
+    let longest = isOwnEndpoint(url, ownEndpoints) ? ownEndpointMaxTimeoutMs : maxTimeoutMs
     let method = rawMethod.isEmpty ? "GET" : rawMethod.uppercased()
     guard methods.contains(method) else { return .failure(FolderRefusal(reason: "\(rawMethod) isn't a method a plugin can use")) }
     let data = body.map { Data($0.utf8) }
@@ -162,7 +190,7 @@ enum PluginFetchPolicy {
     switch checkedHeaders(headers) {
     case .failure(let refusal): return .failure(refusal)
     case .success(let checked):
-      return .success(PluginFetchRequest(url: url, method: method, headers: checked, body: data, timeout: clampedTimeout(timeoutMs)))
+      return .success(PluginFetchRequest(url: url, method: method, headers: checked, body: data, timeout: clampedTimeout(timeoutMs, most: longest)))
     }
   }
 
@@ -175,9 +203,9 @@ enum PluginFetchPolicy {
     return headers.filter { crossOriginSafeHeaders.contains($0.key.lowercased()) }
   }
 
-  static func checkRedirect(to url: URL, count: Int, allowedHosts: [String], allowLoopback: Bool) -> String? {
+  static func checkRedirect(to url: URL, count: Int, allowedHosts: [String], allowLoopback: Bool, ownEndpoints: [String] = []) -> String? {
     guard count <= maxRedirects else { return "it redirected more than \(maxRedirects) times" }
-    return check(url, allowedHosts: allowedHosts, allowLoopback: allowLoopback).map { "it redirected to an address it may not reach: \($0)" }
+    return check(url, allowedHosts: allowedHosts, allowLoopback: allowLoopback, ownEndpoints: ownEndpoints).map { "it redirected to an address it may not reach: \($0)" }
   }
 
   static func resolvedAddressesBlocked(_ addresses: [String], allowLoopback: Bool) -> Bool {
@@ -188,10 +216,11 @@ enum PluginFetchPolicy {
     vettedAddresses(for: url, resolved: resolved, allowLoopback: allowLoopback).map { $0[0] }
   }
 
-  static func vettedAddresses(for url: URL, resolved: [String]?, allowLoopback: Bool) -> Result<[String], FolderRefusal> {
+  static func vettedAddresses(for url: URL, resolved: [String]?, allowLoopback: Bool, ownEndpoints: [String] = []) -> Result<[String], FolderRefusal> {
     guard let raw = url.host, !raw.isEmpty else { return .failure(FolderRefusal(reason: "the address has no host")) }
     let host = normalizedHost(raw)
     if isIPLiteral(host) {
+      if isOwnEndpoint(url, ownEndpoints) { return .success([host]) }
       return isBlockedAddress(host, allowLoopback: allowLoopback) ? .failure(FolderRefusal(reason: "\(host) is a private, loopback or link-local address")) : .success([host])
     }
     let found = (resolved ?? []).map(normalizedHost).filter(isIPLiteral)

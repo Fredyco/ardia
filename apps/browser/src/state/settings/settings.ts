@@ -13,6 +13,7 @@ import { INTERFACE_SCALE, INTERFACE_SCALE_STEPS, validInterfaceScale } from "../
 import { isFields, isString, isStringList } from "../../lib/decode";
 import type { SavedObject } from "../../lib/savedDocument";
 import type { JsonSchema } from "../../lib/jsonSchema";
+import { isOwnEndpointList, MAX_OWN_ENDPOINTS } from "../../lib/pluginNetwork";
 import { PROVIDERS_SCHEMA } from "../omnibox/providerSchema";
 import { COMMAND_BAR_START_SCHEMA, isCommandBarStart, type CommandBarStart } from "../omnibox/commandBarStart";
 import { PRESS_MOTIONS } from "../../lib/pressMotion";
@@ -135,6 +136,7 @@ export const SETTING_SPECS = {
   memorySaverMode: oneOf(["moderate", "balanced", "maximum"], "maximum"),
   loadProfilesWhenOpened: flag(true),
   keepActiveSites: shaped<string[]>([], isStringList, STRING_LIST, SYNCED),
+  pluginOwnEndpoints: shaped<string[]>([], isOwnEndpointList, { type: "array", maxItems: MAX_OWN_ENDPOINTS, items: { type: "string", pattern: "^\\d{1,3}(\\.\\d{1,3}){3}:\\d{1,5}$" } }),
   extensionSidePanelWidth: width(360),
   showFullUrl: flag(false, SYNCED),
   allowJavaScriptFromAppleEvents: flag(false),

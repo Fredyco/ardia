@@ -51,7 +51,7 @@ export type PluginStartResult = { ok: true; run: number; pid: number } | { ok: f
 export type PluginExit = { name: string; run: number; status: number | null; signal: number | null; overMemory: boolean };
 export type PluginLine = { name: string; run: number; launch: number; line: string };
 export type PluginRemoveResult = { ok: true } | { ok: false; reason: string };
-export type PluginFetchSpec = { url: string; method: string; headers: Record<string, string>; body?: string; timeoutMs: number; allowedHosts: string[] };
+export type PluginFetchSpec = { url: string; method: string; headers: Record<string, string>; body?: string; timeoutMs: number; allowedHosts: string[]; ownEndpoints?: string[] };
 export type PluginFetchResult =
   | { ok: true; status: number; statusText: string; url: string; headers: Record<string, string>; body: string }
   | { ok: false; reason: string };

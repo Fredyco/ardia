@@ -76,6 +76,7 @@ const DEFS: ActionDef[] = [
   },
   { command: "copyUrl", keywords: ["copy link"], needs: page },
   { command: "copyUrlAsMarkdown", keywords: ["markdown link"], needs: page },
+  { command: "copyPagePicture", keywords: ["screenshot", "capture", "copy image of page"], needs: page },
   { command: "findInPage", needs: page },
   {
     command: "bookmarkPage",

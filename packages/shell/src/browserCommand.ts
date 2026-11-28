@@ -15,6 +15,7 @@ export type BrowserCommand =
   | "print"
   | "copyUrl"
   | "copyUrlAsMarkdown"
+  | "copyPagePicture"
   | "findInPage"
   | "findNext"
   | "findPrevious"

@@ -21,6 +21,7 @@ export const AUTOMATION: Readonly<Record<BrowserCommand, AutomationDecision>> = 
   print: "needsPerson",
   copyUrl: "run",
   copyUrlAsMarkdown: "run",
+  copyPagePicture: "needsPerson",
   findInPage: "run",
   findNext: "run",
   findPrevious: "run",

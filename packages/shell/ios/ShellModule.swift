@@ -43,6 +43,21 @@ public class ShellModule: Module, ShellNative {
 
   static func readText() -> String { NSPasteboard.general.string(forType: .string) ?? "" }
 
+  private static let copyImageLimit = 50 * 1024 * 1024
+
+  static func copyImage(_ base64: String) -> Bool {
+    guard !base64.isEmpty, base64.utf8.count <= copyImageLimit / 3 * 4 + 4,
+      let data = Data(base64Encoded: base64), data.count <= copyImageLimit,
+      let bitmap = NSBitmapImageRep(data: data), bitmap.pixelsWide > 0, bitmap.pixelsHigh > 0,
+      let png = bitmap.representation(using: .png, properties: [:])
+    else { return false }
+    let board = NSPasteboard.general
+    board.clearContents()
+    guard board.setData(png, forType: .png) else { return false }
+    if let tiff = bitmap.tiffRepresentation(using: .lzw, factor: 0) { board.setData(tiff, forType: .tiff) }
+    return true
+  }
+
   public func definition() -> ModuleDefinition {
     Name(Self.moduleName)
     Self.eventsDefinition
@@ -103,6 +118,7 @@ public class ShellModule: Module, ShellNative {
     Self.copyTextFunction
     Self.copyURLFunction
     Self.readTextFunction
+    Self.copyImageFunction
   }
 
   private func observeForSidebar() {

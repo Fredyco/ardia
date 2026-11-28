@@ -32,6 +32,7 @@ export type ShellNative = {
   copyText(text: string): void | Promise<void>;
   copyURL?(address: CleanedUrl): void | Promise<void>;
   readText(): Promise<string>;
+  copyImage?(base64: string): Promise<boolean>;
   dictationAvailable?(): boolean;
   addListener(name: "onOpenURLs", listener: (event: ShellNativeEvents["onOpenURLs"]) => void): { remove(): void };
   addListener(name: "onAppEvent", listener: (event: ShellNativeEvents["onAppEvent"]) => void): { remove(): void };

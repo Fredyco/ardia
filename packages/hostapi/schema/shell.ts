@@ -41,6 +41,7 @@ export const shell = defineModuleDomain({
         copyText: { args: [["text", "string"]], result: "void | Promise<void>", swiftResult: "Void", async: false, mac: "custom", desktop: "host", windows: "custom" },
         copyURL: { args: [["address", "CleanedUrl", "String"]], result: "void | Promise<void>", swiftResult: "Void", async: false, optional: true, mac: "custom", desktop: "custom", windows: "custom" },
         readText: { args: [], result: "string", async: true, queue: "main", mac: "custom", desktop: "host", windows: "custom" },
+        copyImage: { args: [["base64", "string"]], result: "boolean", async: true, queue: "main", optional: true, mac: "custom", desktop: "absent", windows: "absent" },
         dictationAvailable: { args: [], result: "boolean", async: false, optional: true, mac: "absent", desktop: "custom", windows: "custom" },
       },
       events: {

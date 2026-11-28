@@ -8,3 +8,4 @@ export const copyLink = (link: LinkText) => Shell.copyText(link);
 export const copyAddress = (url: CleanedUrl) => (Shell.copyURL ? Shell.copyURL(url) : Shell.copyText(url));
 export const copyUncleanedUrl = (url: string) => Shell.copyText(url);
 export const readText = () => Shell.readText();
+export const copyImage = (base64: string): Promise<boolean> => (Shell.copyImage ? Shell.copyImage(base64).catch(() => false) : Promise.resolve(false));

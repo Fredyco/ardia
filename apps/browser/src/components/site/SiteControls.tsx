@@ -25,6 +25,7 @@ import { useMedia, usePictureInPicture } from "../../state/media/media";
 import { openSettings, openSiteSettings } from "../../state/settings/settingsWindows";
 import { noteSiteControls } from "../../state/telemetry/usage";
 import { copyPageUrl } from "../../state/site/selection";
+import { copyPagePicture } from "../../state/site/pagePicture";
 import { clearSiteDataAfterConfirm, setSiteBlocking, siteOrigin } from "../../state/site/reloadMenu";
 import { canShare, shareTab } from "../../state/site/share";
 import { ActionTile, gridColumns, MoreButton, SettingRow, SITE_PANEL, TileRow } from "./SiteControlsParts";
@@ -181,12 +182,12 @@ export function SiteControlsPanel({
     />,
     findable ? (
       <ActionTile
-        key="find"
-        icon="text.magnifyingglass"
-        label="Find on Page"
+        key="picture"
+        icon="camera.viewfinder"
+        label="Copy Picture of Page"
         onPress={() => {
           close();
-          openFind(tabId, { replace: false });
+          void copyPagePicture(tabId);
         }}
       />
     ) : null,
@@ -294,6 +295,16 @@ export function SiteControlsPanel({
         {expanded === "more" ? (
           <>
             <MenuSeparator />
+            {findable ? (
+              <MenuRow
+                icon="text.magnifyingglass"
+                title="Find on Page"
+                onPress={() => {
+                  close();
+                  openFind(tabId, { replace: false });
+                }}
+              />
+            ) : null}
             <MenuRow icon="plus.magnifyingglass" title="Zoom" accessory={<ZoomStepper tabId={tabId} zoom={tab.zoom} />} />
             {origin ? <MenuRow icon="tv.and.mediabox" title="Cast…" onPress={cast} /> : null}
             {engineChoice && origin && switchable ? (

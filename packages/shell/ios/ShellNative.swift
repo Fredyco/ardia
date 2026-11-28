@@ -8,6 +8,7 @@ protocol ShellNative {
   static func copyText(_ text: String)
   static func copyURL(_ address: String)
   static func readText() -> String
+  static func copyImage(_ base64: String) -> Bool
 }
 
 extension ShellNative {
@@ -43,6 +44,10 @@ extension ShellNative {
 
   static var readTextFunction: AnyDefinition {
     AsyncFunction("readText") { () -> String in Self.readText() }.runOnQueue(.main)
+  }
+
+  static var copyImageFunction: AnyDefinition {
+    AsyncFunction("copyImage") { (base64: String) -> Bool in Self.copyImage(base64) }.runOnQueue(.main)
   }
 }
 

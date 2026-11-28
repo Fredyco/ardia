@@ -23,6 +23,7 @@ export const WINDOWS_KEYS: Readonly<Record<string, readonly (string | null)[]>> 
   printWithSystemDialog: ["Ctrl+Shift+P"],
   copyUrl: ["Ctrl+Shift+C"],
   copyUrlAsMarkdown: ["Ctrl+Alt+Shift+C"],
+  copyPagePicture: ["Ctrl+Shift+2"],
   findInPage: ["Ctrl+F"],
   findAndReplace: ["Ctrl+Shift+H"],
   findNext: ["Ctrl+G", "F3"],

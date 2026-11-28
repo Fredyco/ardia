@@ -53,6 +53,7 @@ import { openManageExtensions, openPinDialog, openWebStore } from "../extensions
 import { requestAutofill } from "../site/autofill";
 import { copyPageUrl, copySelectedTabUrls, jumpToSelection } from "../site/selection";
 import { shareTab } from "../site/share";
+import { copyPagePicture } from "../site/pagePicture";
 import { groupOf } from "../pins/tabGrouping";
 import { noteUrlCopied } from "../telemetry/urlCopies";
 import { newWindowProfile, originalProfile } from "../windows/small";
@@ -228,6 +229,8 @@ export function runCommand({ command, arg, windowId: given }: CommandEvent, { st
       if ((!targeted && copySelectedTabUrls(s, windowId, true)) || !page) return;
       noteUrlCopied(awaitsFirstPage(page.id), cleanUrlReport(page.url).removedTracker);
       return copyLink(markdownLink(page.customTitle || page.title, page.url));
+    case "copyPagePicture":
+      return page ? void copyPagePicture(page.id) : undefined;
     case "findInPage":
       if (page) expectFocus(windowId, findFocus(page.id));
       return page ? openFind(page.id, { replace: false }) : undefined;

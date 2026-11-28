@@ -64,6 +64,22 @@ bool IsTeamSigned() {
   return team;
 }
 
+// Personal fork: a build signed with a certificate (here a self-signed one that stays the same from build to build)
+// keeps its Keychain items across updates, exactly as a team-signed build does. Only an ad-hoc signature, whose
+// identity changes with every build, has no certificate.
+bool HasStableSignature() {
+  SecCodeRef code = nullptr;
+  if (SecCodeCopySelf(kSecCSDefaultFlags, &code) != errSecSuccess) return false;
+  CFDictionaryRef info = nullptr;
+  OSStatus status = SecCodeCopySigningInformation((SecStaticCodeRef)code, kSecCSSigningInformation, &info);
+  CFRelease(code);
+  if (status != errSecSuccess || !info) return false;
+  CFArrayRef certificates = (CFArrayRef)CFDictionaryGetValue(info, kSecCodeInfoCertificates);
+  bool stable = certificates && CFArrayGetCount(certificates) > 0;
+  CFRelease(info);
+  return stable;
+}
+
 ArdiaBootstrapDelegate *gBootstrap;
 
 bool gScratchDataDir = false;

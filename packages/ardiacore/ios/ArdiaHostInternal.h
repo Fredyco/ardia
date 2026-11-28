@@ -22,6 +22,7 @@ NSMutableDictionary<NSString *, void (^)(ArdiaCoreProfile *)> *DeletionsAfterLoa
 NSArray<NSString *> *LoadedDataProfileNames();
 NSString *InstalledDataDirectory();
 bool IsTeamSigned();
+bool HasStableSignature();
 extern ArdiaBootstrapDelegate *gBootstrap;
 extern bool gScratchDataDir;
 extern NSMutableDictionary<NSString *, NSDictionary *> *gInstallPrompts;

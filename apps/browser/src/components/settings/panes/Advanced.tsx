@@ -191,7 +191,7 @@ function ProgramControlRow() {
           : null;
   return (
     <Row anchor="advanced.programControl" description={note ?? undefined}>
-      <Toggle value={on} accessibilityLabel="Let programs control Ardia" onChange={setControlFromSettings} />
+      <Toggle value={on} accessibilityLabel="Let programs control Ard 2" onChange={setControlFromSettings} />
     </Row>
   );
 }
@@ -212,7 +212,7 @@ function ProgramsRows() {
             </Text>
             {registryUnreadable ? (
               <Text selectable size="caption" tone="destructive" style={NOTE()}>
-                Ardia's list of program names kept for its built-in plugins is missing or damaged, so no program goes on PATH. Reinstall Ardia from ardia.dev.
+                Ard 2's list of program names kept for its built-in plugins is missing or damaged, so no program goes on PATH. Reinstall Ard 2.
               </Text>
             ) : null}
           </View>

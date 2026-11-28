@@ -31,6 +31,10 @@ import { currentReport, initialReportState, patchDraft, patchReport, useReportSh
 import { isBusy, restartReason, sendReport, type RestartReason, type UploadDeps, type UploadState } from "./upload";
 
 export const FEEDBACK_URL = "https://ardia.dev/api/feedback";
+// Fork gate: this copy never uploads a problem report to the upstream project's server (FEEDBACK_URL).
+// With this false, Send stops with NOT_SENT_MESSAGE before anything is built or posted; the draft is kept.
+const FORK_UPLOADS_REPORTS: boolean = false;
+const NOT_SENT_MESSAGE = "This copy of Ard 2 doesn't send reports.";
 const POST_TIMEOUT_MS = 30_000;
 
 const feedbackEndpoint = () => feedbackURLOverride() ?? FEEDBACK_URL;
@@ -204,6 +208,10 @@ export async function sendCurrentReport() {
   if (problems.length) {
     patchReport({ showProblems: true });
     capture("report_send_blocked", { reason: problems[0], problems: problems.length, kind: s.draft.kind }, consentNow());
+    return;
+  }
+  if (!FORK_UPLOADS_REPORTS) {
+    patchReport({ upload: { phase: "failed", stage: "create", message: NOT_SENT_MESSAGE, created: null, errorClass: "rejected", status: 0, attempts: 0 } });
     return;
   }
   cancelled = false;

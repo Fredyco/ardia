@@ -196,7 +196,7 @@ NSString *StoreFolder(NSString *profile, NSString *extensionId, id version) {
   };
   if (path.length) return run(path);
   NSSavePanel *panel = [NSSavePanel savePanel];
-  panel.nameFieldStringValue = @"Ardia Passwords.csv";
+  panel.nameFieldStringValue = @"Ard 2 Passwords.csv";
   panel.allowedContentTypes = @[ UTTypeCommaSeparatedText ];
   panel.canCreateDirectories = YES;
   panel.message = @"Anyone who can open this file can read your passwords.";

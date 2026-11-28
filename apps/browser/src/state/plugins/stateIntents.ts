@@ -83,7 +83,7 @@ function checkField(kind: Kind, value: unknown, path: string): Checked {
     case "color":
       return typeof value === "string" && COLORS.includes(value) ? { value } : bad(`${path} must be one of ${COLORS.join(", ")}.`);
     case "icon":
-      return iconValue(value) === undefined ? bad(`${path} must be an emoji from Ardia's picker, symbol:<SF Symbol name>, "none", or null.`) : { value };
+      return iconValue(value) === undefined ? bad(`${path} must be an emoji from Ard 2's picker, symbol:<SF Symbol name>, "none", or null.`) : { value };
     case "pinAs":
       return value === "tile" || value === "row" ? { value } : bad(`${path} must be "tile" or "row".`);
   }
@@ -178,7 +178,7 @@ function muteTabs(ids: string[], muted: boolean, consent: ReturnType<typeof cons
   s.setMuted(ids, muted);
   if (ids.some((id) => useBrowser.getState().tabs[id]?.muted !== muted)) {
     notePlugin("plugin_state_intent_refusals", consent);
-    return failure("failed", `Ardia didn't ${muted ? "mute" : "unmute"} every tab named.`);
+    return failure("failed", `Ard 2 didn't ${muted ? "mute" : "unmute"} every tab named.`);
   }
   notePlugin("plugin_state_intents", consent);
   return { result: { ok: true } };

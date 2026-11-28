@@ -85,9 +85,9 @@ final class OfficialPluginFetch: NSObject, URLSessionDownloadDelegate {
   }
 
   private func run(_ name: String, generation mine: Int) {
-    guard let folders = PluginFolders.current() else { return fail(name, Failure(code: "failed", reason: "Ardia has no data folder", cause: .folder)) }
+    guard let folders = PluginFolders.current() else { return fail(name, Failure(code: "failed", reason: "Ard 2 has no data folder", cause: .folder)) }
     guard let pin = PluginFolders.officialPin(), let entry = pin.entry(name) else {
-      return fail(name, Failure(code: "unsupported", reason: "this Ardia doesn't pin an official \(name) plugin"))
+      return fail(name, Failure(code: "unsupported", reason: "this Ard 2 doesn't pin an official \(name) plugin"))
     }
     let registry = folders.programRegistry(pin: pin)
     let store = folders.officialStore()
@@ -167,7 +167,7 @@ final class OfficialPluginFetch: NSObject, URLSessionDownloadDelegate {
   }
 
   static func promote(_ name: String, folderId: String, approved: String) -> [String: Any] {
-    guard let folders = PluginFolders.current(), let pin = PluginFolders.officialPin() else { return ["ok": false, "reason": "It isn't an official plugin this Ardia pins."] }
+    guard let folders = PluginFolders.current(), let pin = PluginFolders.officialPin() else { return ["ok": false, "reason": "It isn't an official plugin this Ard 2 pins."] }
     if let problem = OfficialInstaller.promote(name, folderId: folderId, approved: approved, store: folders.officialStore(), pin: pin) {
       return ["ok": false, "reason": problem]
     }

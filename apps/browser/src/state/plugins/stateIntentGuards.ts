@@ -82,7 +82,7 @@ function groupProblem(s: BrowserState, op: Op): GuardProblem | null {
 
 function unmuteProblem(s: BrowserState, op: Op): GuardProblem | null {
   for (const id of op.tabs as string[]) {
-    if (isSiteMuted(s, s.tabs[id]!)) return refused(`Tab ${id}'s site is muted in Ardia's settings; only you can unmute a site.`);
+    if (isSiteMuted(s, s.tabs[id]!)) return refused(`Tab ${id}'s site is muted in Ard 2's settings; only you can unmute a site.`);
   }
   return null;
 }

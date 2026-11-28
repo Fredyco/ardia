@@ -4,7 +4,7 @@ import { SETUP_CODE_PREFIX } from "../../../state/presets/setupCode";
 import { Button, TextField } from "../../ui";
 import { Row } from "../Form";
 
-const SETUP_CODE_HINT = "Paste the code from the demo on ardia.dev to bring over the layout, look and pinned apps you picked there.";
+const SETUP_CODE_HINT = "Paste a setup code to bring over the layout, look and pinned apps it holds.";
 
 export function SetupCodeRow() {
   const [code, setCode] = useState("");

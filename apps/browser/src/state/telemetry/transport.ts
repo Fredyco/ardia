@@ -11,8 +11,13 @@ export const appInfo = () => (app ??= systemInfo());
 
 const devSendAllowed = () => devTestValue(DEV_SEND_TEST_KEY) === "1";
 
+// Fork gate: this copy never posts to the upstream project's server (ardia.dev). With this false, every
+// post() below is a dry run: neither the daily "opened today" ping nor opted-in telemetry leaves the machine.
+const FORK_POSTS_TELEMETRY: boolean = false;
+
 export const mayPost = (kind: RequestLogEntry["kind"]) =>
-  kind === "daily" ? devSendAllowed() || (!__DEV__ && appInfo().isolatedInstance === false) : !__DEV__ || devSendAllowed();
+  FORK_POSTS_TELEMETRY &&
+  (kind === "daily" ? devSendAllowed() || (!__DEV__ && appInfo().isolatedInstance === false) : !__DEV__ || devSendAllowed());
 
 type TelemetrySend = (body: string, signal?: AbortSignal) => Promise<number>;
 type TelemetryHost = { os: string; osType: string; send: TelemetrySend | null };

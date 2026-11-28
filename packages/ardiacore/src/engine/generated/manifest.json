@@ -1510,8 +1510,8 @@
       "types": "packages/shell/src/generated/native.ts",
       "swift": "packages/shell/ios/ShellNative.swift",
       "sha256": {
-        "types": "824356c4ceb0f526b84811590c1aab1a8ad59aa6b3f949f06ad68fb723cef12f",
-        "swift": "41a93592952890260b4a8e0f8fba27b9931a42b5ee4a4b1b2bb25ca358f7c010"
+        "types": "adfbeb6cc79fffd3577c0537d65505356ca7887ff2b3dc4fae7bf110ece996e8",
+        "swift": "2c90ff5cc10d334884987c4d84da233b66dac0640cf9c1bc297a012fee6f2392"
       },
       "modules": {
         "ArdiaShell": {
@@ -1574,6 +1574,15 @@
               "mac": "custom",
               "desktop": "host",
               "windows": "custom"
+            },
+            "copyImage": {
+              "args": [
+                "base64"
+              ],
+              "async": true,
+              "mac": "custom",
+              "desktop": "absent",
+              "windows": "absent"
             },
             "dictationAvailable": {
               "args": [],

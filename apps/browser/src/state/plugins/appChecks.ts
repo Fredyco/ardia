@@ -5,7 +5,8 @@ import { checkedSettings } from "../config/configSettings";
 import type { Settings } from "../settings/settings";
 import type { PluginListing } from "./store";
 
-const APPROVED_SETTINGS: readonly string[] = ["omniboxProviders", "launchActions"];
+// pluginOwnEndpoints (personal fork) opens private addresses to plugins, so only the owner may set it, never a plugin.
+const APPROVED_SETTINGS: readonly string[] = ["omniboxProviders", "launchActions", "pluginOwnEndpoints"];
 
 const UNTABBED_EVENTS: ReadonlySet<string> = new Set([
   "settings.changed",

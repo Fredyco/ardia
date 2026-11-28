@@ -61,6 +61,7 @@ export type BrowserCommand =
   | "selectLastTab"
   | "togglePin"
   | "togglePinnedRow"
+  | "toggleAssistantPanel"
   | "duplicateTab"
   | "moveTabToProfile"
   | "moveTabToWindow"

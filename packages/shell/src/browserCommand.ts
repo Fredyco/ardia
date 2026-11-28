@@ -5,6 +5,7 @@ export type BrowserCommand =
   | "newLittleArdia"
   | "toggleOpenLinksInLittleArdia"
   | "reopenClosedTab"
+  | "undoSidebarChange"
   | "reopenClosedWindow"
   | "restoreClosed"
   | "clearRecentlyClosed"

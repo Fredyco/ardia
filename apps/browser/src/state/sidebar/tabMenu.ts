@@ -9,7 +9,8 @@ import { groupOf } from "../pins/tabGrouping";
 import { splitOf, splitRowPanes, splitViewAvailable } from "../splits/splits";
 import { closeSplitView, openSplitPane } from "../splits/actions";
 import type { Tab } from "../browser/types";
-import { bookmarkTabs, copyUrls, editPinnedPage, newGroupWithSelection, openIconPicker, startRename, toggleBookmarkInWindow } from "./actions";
+import { bookmarkTabs, copyUrls, editPinnedPage, newGroupWithSelection, openIconPicker, renameTab, startRename, toggleBookmarkInWindow } from "./actions";
+import { undoably } from "./layoutUndo";
 import { isCalendarUrl } from "../live/meetings";
 import { bookmarkTab } from "../bookmarks/actions";
 import { isBookmarked } from "../bookmarks/bookmarks";
@@ -254,7 +255,7 @@ export async function openTabMenu(windowId: string, tab: Tab) {
   const now = store().tabs[tab.id];
   if (!choice || now?.windowId !== windowId) return;
   const here = (ids: string[]) => ids.filter((id) => store().tabs[id]?.windowId === windowId);
-  runTabChoice(windowId, now, { ...f, others: here(f.others), above: here(f.above), below: here(f.below) }, choice, consent);
+  undoably(windowId, () => runTabChoice(windowId, now, { ...f, others: here(f.others), above: here(f.above), below: here(f.below) }, choice, consent));
 }
 
 function openAsSplit(windowId: string, tabId: string, wasActive: boolean) {
@@ -287,7 +288,7 @@ function runTabChoice(windowId: string, tab: Tab, f: Facts, choice: string | Des
   else if (choice === "replacePin") s.setPinnedUrl(tab.id);
   else if (choice === "editPin") void editPinnedPage(windowId, tab.id);
   else if (choice === "rename") void startRename(windowId, t);
-  else if (choice === "resetName") s.updateTab(tab.id, { customTitle: null });
+  else if (choice === "resetName") renameTab(tab.id, null);
   else if (choice === "icon") void openIconPicker(windowId, t);
   else if (choice === "resetIcon") s.updateTab(tab.id, { customIcon: null });
   else if (choice === "letters") void openTileLetters(windowId, tab.id);

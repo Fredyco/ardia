@@ -56,6 +56,7 @@ import { shareTab } from "../site/share";
 import { copyPagePicture } from "../site/pagePicture";
 import { noteUserReload } from "../site/reloadMenu";
 import { groupOf } from "../pins/tabGrouping";
+import { undoably } from "../sidebar/layoutUndo";
 import { noteUrlCopied } from "../telemetry/urlCopies";
 import { newWindowProfile, originalProfile } from "../windows/small";
 import { openLittleArdia } from "../littleArdia/actions";
@@ -165,7 +166,7 @@ export function runCommand({ command, arg, windowId: given }: CommandEvent, { st
   const windowId = target.windowId;
   if (!windowId) {
     if (command === "newTab") openWindow();
-    if (command === "reopenClosedTab" || command === "restoreClosed") {
+    if (command === "reopenClosedTab" || command === "restoreClosed" || command === "undoSidebarChange") {
       if (arg) s.restoreClosed(arg);
       else s.reopenClosed();
     }
@@ -298,13 +299,13 @@ export function runCommand({ command, arg, windowId: given }: CommandEvent, { st
     case "togglePin": {
       if (!tab) return;
       const place = variantArg("togglePin", arg);
-      if (place === "row") return s.pinTabs([tab.id], true, !isPinnedRow(tab));
-      if (place === "tile") return isPinnedRow(tab) ? s.pinTabs([tab.id], true, false) : undefined;
-      return s.togglePin(tab.id);
+      if (place === "row") return undoably(windowId, () => s.pinTabs([tab.id], true, !isPinnedRow(tab)));
+      if (place === "tile") return isPinnedRow(tab) ? undoably(windowId, () => s.pinTabs([tab.id], true, false)) : undefined;
+      return undoably(windowId, () => s.togglePin(tab.id));
     }
     case "moveTabDown":
     case "moveTabUp":
-      return tab ? s.moveTabBy(tab.id, command === "moveTabDown" ? 1 : -1) : undefined;
+      return tab ? undoably(windowId, () => s.moveTabBy(tab.id, command === "moveTabDown" ? 1 : -1)) : undefined;
     case "closeTabGroup": {
       const group = groupOf(s, tabId);
       return group ? void closeGroup(group.id, { mayWrite, user }) : undefined;

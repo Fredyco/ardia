@@ -54,7 +54,7 @@ final class MenuTarget: NSObject, NSMenuItemValidation {
 
   @objc(undo:) func undoOrReopenClosedTab(_ sender: Any?) {
     if Self.undoReopensClosedTab {
-      dispatch("reopenClosedTab", nil, windowId: WindowManager.shared.keyWindowId)
+      dispatch("undoSidebarChange", nil, windowId: WindowManager.shared.keyWindowId)
     } else if let text = Self.focusedText, let edits = text.undoManager {
       FocusHandoff.shared.countTextFieldEdit(redo: false)
       InlineKeep.settle(text)
@@ -83,7 +83,7 @@ final class MenuTarget: NSObject, NSMenuItemValidation {
 
   private static var undoReopensClosedTab: Bool {
     let state = MenuState.current
-    guard state.undoReopensClosedTab, !state.disabled.contains("reopenClosedTab"),
+    guard state.undoReopensClosedTab, !state.disabled.contains("undoSidebarChange"),
       WindowManager.shared.keyWindowKind != .settings, let window = WindowManager.shared.keyBrowserWindow
     else { return false }
     return !MainMenu.editsText(window.firstResponder)
@@ -125,7 +125,7 @@ final class MenuTarget: NSObject, NSMenuItemValidation {
     }
     if menuItem.action == Self.undoAction {
       let reopens = Self.undoReopensClosedTab
-      let title = reopens ? "Undo Close Tab" : (menuItem as? StandardItem)?.defaultTitle ?? menuItem.title
+      let title = reopens ? MenuState.current.titles["undoSidebarChange"] ?? "Undo Close Tab" : (menuItem as? StandardItem)?.defaultTitle ?? menuItem.title
       if menuItem.title != title { menuItem.title = title }
       if reopens { return true }
       return Self.focusedTextEdits.map(\.canUndo) ?? Self.validateForwarded(menuItem, Self.undoAction)

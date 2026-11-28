@@ -8,6 +8,7 @@ enum CommandTable {
     case newLittleArdia
     case toggleOpenLinksInLittleArdia
     case reopenClosedTab
+    case undoSidebarChange
     case reopenClosedWindow
     case restoreClosed
     case clearRecentlyClosed
@@ -136,6 +137,7 @@ enum CommandTable {
     "newLittleArdia": "New Little Ard Window",
     "toggleOpenLinksInLittleArdia": "Open Links from Other Apps in Main Window",
     "reopenClosedTab": "Reopen Closed Tab",
+    "undoSidebarChange": "Undo Last Sidebar Change",
     "reopenClosedWindow": "Reopen Closed Window",
     "clearRecentlyClosed": "Clear Recently Closed",
     "focusCommandBar": "Open Command Bar",

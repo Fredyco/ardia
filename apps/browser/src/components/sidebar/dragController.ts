@@ -2,6 +2,7 @@ import { layout } from "../ui/theme";
 import { Animated, type View } from "react-native";
 import { NO_DROP } from "../../state/drag/drops";
 import { dropTabs } from "../../state/pins/actions";
+import { undoablyForTabs } from "../../state/sidebar/layoutUndo";
 import { dragHomeOf, movingTabsFrom, profileBeside, splitIdOfNow } from "../../state/sidebar/current";
 import type { TabPlacement } from "../../state/pins/placing";
 import { SLIDE } from "../tabstrip/tokens";
@@ -286,7 +287,7 @@ export class DragController extends DragTargeting {
     } else if (dropped) {
       const kind = marks.tile ? "tile" : gapKey ? "gap" : null;
       if (kind && drop.type !== "none") noteSidebarDrop(kind, session);
-      dropTabs(dragged, drop);
+      undoablyForTabs(dragged, () => dropTabs(dragged, drop));
       if (drop.sequence) arrangeLive(drop.sequence);
     }
     this.reset();

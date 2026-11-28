@@ -9,6 +9,7 @@ export const COMMAND_INTERACTION: Readonly<Record<BrowserCommand, CommandInterac
   newLittleArdia: "quiet",
   toggleOpenLinksInLittleArdia: "quiet",
   reopenClosedTab: "quiet",
+  undoSidebarChange: "quiet",
   reopenClosedWindow: "quiet",
   restoreClosed: "quiet",
   clearRecentlyClosed: "quiet",

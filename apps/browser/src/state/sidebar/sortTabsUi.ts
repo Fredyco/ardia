@@ -37,6 +37,7 @@ export function sortTabs(target: SortTarget, key: SortKey): boolean {
   const done = sorted as Sorted | null;
   if (!done) return false;
   showUndoToast(target.windowId, `Sorted ${plural(done.tabs, "Tab")}`, "arrow.up.arrow.down", {
+    act: "Sort",
     undo: () => useBrowser.setState((s) => unsorting(s, done)),
     watched: (s) => [s.windows, s.groups, s.splits, s.tabs, s.settings],
     canUndo: (s) => canUndoSort(s, done),

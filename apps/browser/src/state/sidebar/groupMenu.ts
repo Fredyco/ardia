@@ -7,6 +7,7 @@ import { hasOwnGroupIcon } from "../groups/groupIcons";
 import type { GroupColor } from "../browser/types";
 import { GROUP_COLOR_ORDER, GROUP_COLORS, NEUTRAL_GROUP_SWATCH, NO_GROUP_COLOR_SWATCH, nearestGroupColor } from "../groups/tokens";
 import { copyUrls, openIconPicker, startRename } from "./actions";
+import { undoably } from "./layoutUndo";
 import { bookmarksShown } from "../bookmarks/visibility";
 import { toggleNewTabBar } from "../omnibox/newTabBar";
 import { hintWhen, profileItems, sections, windowItems, withAlternate, type Destination } from "./menuParts";
@@ -152,7 +153,7 @@ function runGroupChoice(windowId: string, groupId: string, choice: string | Grou
   else if (choice === "duplicate") s.duplicateGroup(groupId);
   else if (choice === "copy") copyUrls(g.tabIds, false);
   else if (choice === "copyMd") copyUrls(g.tabIds, true);
-  else if (choice === "ungroup") s.ungroup(groupId);
+  else if (choice === "ungroup") undoably(windowId, () => s.ungroup(groupId));
   else if (choice === "bookmarkBar") s.moveGroupToBookmarksBar(groupId, closes);
   else if (choice === "sleep") void sleepTabsFromMenu(groupTabIds(s.groups, groupId).filter((id) => canSleep(s, id)), "group");
   else if (choice === "close") void closeGroup(groupId, { user: { consent } });

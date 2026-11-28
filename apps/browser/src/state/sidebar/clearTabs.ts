@@ -17,14 +17,14 @@ export function closeAllTabs(windowId: string, user?: ByUser) {
   const count = (cleared?.entries.length ?? 0) + (cleared?.blankPanes?.length ?? 0);
   if (!cleared || !count) return;
   if (cleared.selectedTabId) noteClearClosedSelectedTab(user?.consent);
-  showClearUndo(cleared, `Cleared ${plural(count, "Tab")}`, "arrow.down");
+  showClearUndo(cleared, "Clear", `Cleared ${plural(count, "Tab")}`, "arrow.down");
 }
 
 export function closeDuplicateTabs(windowId: string, user?: ByUser) {
   const closed = store().closeDuplicateTabs(windowId, user ? userClose(duplicateTabIds(store(), windowId), user) : {});
   if (!closed?.entries.length) return;
   noteDuplicateTabsClosed(closed.entries.length, user?.consent);
-  showClearUndo(closed, `Closed ${plural(closed.entries.length, "Duplicate Tab")}`, "square.on.square", () => noteDuplicateTabsUndo(user?.consent));
+  showClearUndo(closed, "Close Duplicate Tabs", `Closed ${plural(closed.entries.length, "Duplicate Tab")}`, "square.on.square", () => noteDuplicateTabsUndo(user?.consent));
 }
 
 export function cleanUpWithUndo(windowId: string) {
@@ -32,6 +32,7 @@ export function cleanUpWithUndo(windowId: string) {
   if (!store().cleanUpTabs(windowId)) return;
   const cleanedIds = cleanedTabsFor(store(), windowId).map((c) => c.id).filter((id) => !before.has(id));
   showUndoToast(windowId, `Cleaned Up ${plural(cleanedIds.length, "Tab")}`, "wand.and.stars", {
+    act: "Clean Up",
     undo: () => {
       noteCleanUp("undone");
       store().restoreCleaned(cleanedIds, windowId);
@@ -47,11 +48,12 @@ export function cleanUpWithUndo(windowId: string) {
 export function middleClickTab(tabId: string, user: ByUser) {
   const removed = store().removeClosedPin(tabId);
   if (!removed) return void closeTab(tabId, { user });
-  if (removed.entries.length) showClearUndo(removed, "Removed Pinned Tab", "pin.slash");
+  if (removed.entries.length) showClearUndo(removed, "Remove Pinned Tab", "Removed Pinned Tab", "pin.slash");
 }
 
-const showClearUndo = (cleared: ClearedTabs, title: string, icon: string, onUndo?: () => void) =>
+const showClearUndo = (cleared: ClearedTabs, act: string, title: string, icon: string, onUndo?: () => void) =>
   showUndoToast(cleared.windowId, title, icon, {
+    act,
     undo: () => {
       store().undoClearTabs(cleared, (folderId) => !!live().folders[folderId]);
       onUndo?.();

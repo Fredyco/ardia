@@ -6,6 +6,7 @@ import { activeTabId, plural } from "../browser/model";
 import { dissolveTileFolder, folderIn, folderMembers, leaveTileFolder, newTileFolder, renameTileFolder } from "../pins/tileFolders";
 import { dismissHover } from "./hover";
 import { measureRow } from "./sidebarUi";
+import { undoably } from "./layoutUndo";
 
 type Open = { windowId: string; folderId: string; anchor: { x: number; y: number; width: number; height: number } };
 
@@ -86,7 +87,7 @@ export async function openTileFolderMenu(windowId: string, folderId: string) {
   const choice = await showMenu(tileFolderContextItems(members.length));
   if (choice === "rename") void renameFolder(windowId, folderId);
   else if (choice === "remove") useBrowser.setState((s) => dissolveTileFolder(s, windowId, folderId));
-  else if (choice === "unpin") store().pinTabs(folderMembers(store(), windowId, folderId), false);
+  else if (choice === "unpin") undoably(windowId, () => store().pinTabs(folderMembers(store(), windowId, folderId), false));
   if (choice) closeFolderPanel();
 }
 

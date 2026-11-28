@@ -1,13 +1,28 @@
 import { useBrowser, type BrowserState } from "../browser/store";
 import { hideKeyedToast, showToast, useToasts } from "../app/toasts";
+import { noteUndoable } from "./windowUndo";
 
-type Undoable = { message?: string; undo: () => void; watched: (s: BrowserState) => unknown[]; canUndo: (s: BrowserState) => boolean };
+type Undoable = { act: string; message?: string; undo: () => void; watched: (s: BrowserState) => unknown[]; canUndo: (s: BrowserState) => boolean };
 
 let undoToasts = 0;
 
-export function showUndoToast(windowId: string, title: string, icon: string, { message, undo, watched, canUndo }: Undoable) {
+export function showUndoToast(windowId: string, title: string, icon: string, { act, message, undo, watched, canUndo }: Undoable) {
   const key = `undo-${++undoToasts}`;
-  showToast(windowId, title, message, { icon, key, action: { title: "Undo", run: undo } });
+  let undone = false;
+  const once = () => {
+    if (undone) return;
+    undone = true;
+    undo();
+  };
+  showToast(windowId, title, message, { icon, key, action: { title: "Undo", run: once } });
+  noteUndoable(windowId, {
+    title: act,
+    canUndo: (s) => !undone && canUndo(s),
+    undo: () => {
+      hideKeyedToast(windowId, key);
+      once();
+    },
+  });
   let seen: unknown[] = [];
   const stop = () => {
     stopWatchingStore();

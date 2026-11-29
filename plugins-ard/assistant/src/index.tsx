@@ -1,4 +1,4 @@
-import { ardia, definePlugin, Box, Button, EmptyState, Form, Markdown, Text, useEffect, useState, type ViewProps } from "@ardia/plugin-sdk";
+import { ardia, definePlugin, Box, Button, EmptyState, Form, Markdown, Text, WebView, useEffect, useState, type ViewProps } from "@ardia/plugin-sdk";
 import { agentState, answerConfirm, clearAgent, runAgent, stopAgent, watchAgent, type AgentLine, type AgentState } from "./agent";
 import { ask, type Page, type Turn } from "./model";
 
@@ -123,6 +123,46 @@ function ModeSwitch({ mode, disabled }: { mode: Mode; disabled: boolean }) {
   );
 }
 
+let draft = "";
+
+function draftOf(message: unknown): { draft?: string; submit?: string } {
+  if (!message || typeof message !== "object") return {};
+  const m = message as Record<string, unknown>;
+  return { ...(typeof m.draft === "string" ? { draft: m.draft } : {}), ...(typeof m.submit === "string" ? { submit: m.submit } : {}) };
+}
+
+function InputBox({ round, placeholder, onSubmit }: { round: number; placeholder: string; onSubmit: (text: string) => void }) {
+  return (
+    <Box paddingX="s">
+      <WebView
+        key={`input-${round}`}
+        src={placeholder.startsWith("Ask") ? "page/chat.html" : placeholder.startsWith("Your") ? "page/answer.html" : "page/task.html"}
+        height={96}
+        onMessage={(message) => {
+          const got = draftOf(message);
+          if (got.draft !== undefined) draft = got.draft;
+          if (got.submit !== undefined) {
+            draft = "";
+            onSubmit(got.submit);
+          }
+        }}
+      />
+    </Box>
+  );
+}
+
+const takeDraft = () => {
+  const text = draft.trim();
+  draft = "";
+  return text;
+};
+
+function startTask(task: string, windowId: string | undefined) {
+  if (!task.trim() || agentState().running) return;
+  change({ round: chat.round + 1 });
+  void runAgent(task, windowId);
+}
+
 function AgentPane({ windowId }: { windowId: string | undefined }) {
   const agent = useAgent();
   const waitingIndex = agent.confirming ? agent.lines.map((l) => l.kind).lastIndexOf("confirm") : -1;
@@ -140,14 +180,10 @@ function AgentPane({ windowId }: { windowId: string | undefined }) {
         {agent.running ? <Button title="Stop" icon="stop.fill" tone="destructive" variant="secondary" onPress={stopAgent} /> : null}
         <Button title="Clear" icon="square.and.pencil" variant="plain" disabled={agent.running || agent.lines.length === 0} onPress={clearAgent} />
       </Box>
-      <Form submitTitle="Run" isLoading={agent.running} onSubmit={(values) => {
-          const task = String(values[`t${chat.round}`] ?? "");
-          if (!task.trim() || agent.running) return;
-          change({ round: chat.round + 1 });
-          return runAgent(task, windowId);
-        }}>
-        <Form.TextField id={`t${chat.round}`} placeholder={agent.asking ? "Your answer…" : "What should it do in this tab?"} autoFocus />
-      </Form>
+      <InputBox round={chat.round} placeholder={agent.asking ? "Your answer… (Enter runs, Shift+Enter for a new line)" : "What should it do in this tab? (Enter runs)"} onSubmit={(text) => startTask(text, windowId)} />
+      <Box direction="row" justify="end" paddingX="s">
+        <Button title="Run" variant="primary" disabled={agent.running} onPress={() => startTask(takeDraft(), windowId)} />
+      </Box>
     </Box>
   );
 }
@@ -180,10 +216,11 @@ function ChatPane({ state }: { state: Chat }) {
         <Button title="Key points" icon="list.bullet" variant="secondary" disabled={state.busy} onPress={() => send("List the key points of this page as short bullets.", true)} />
         <Button title="New chat" icon="square.and.pencil" variant="plain" disabled={state.busy || state.turns.length === 0} onPress={newChat} />
       </Box>
-      <Form submitTitle="Send" isLoading={state.busy} onSubmit={(values) => send(String(values[`q${state.round}`] ?? ""), values.usePage !== false)}>
-        <Form.TextField id={`q${state.round}`} placeholder="Ask anything…" autoFocus />
-        <Form.Toggle id="usePage" label="Use this page" defaultValue={state.usePage} onChange={(value) => change({ usePage: value })} />
-      </Form>
+      <InputBox round={state.round} placeholder="Ask anything… (Enter sends, Shift+Enter for a new line)" onSubmit={(text) => void send(text, state.usePage)} />
+      <Box direction="row" align="center" justify="between" paddingX="s">
+        <Button title={state.usePage ? "Using this page" : "Not using this page"} icon={state.usePage ? "checkmark.circle.fill" : "circle"} variant="plain" onPress={() => change({ usePage: !state.usePage })} />
+        <Button title="Send" variant="primary" disabled={state.busy} onPress={() => send(takeDraft(), state.usePage)} />
+      </Box>
     </Box>
   );
 }

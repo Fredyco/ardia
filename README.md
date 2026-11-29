@@ -41,9 +41,13 @@ Based on Ardia **v0.2.49** (Chromium 158). Work happens on the [`ard`](../../tre
 
 **Assistant and Notes (plugins, in [`plugins-ard/`](plugins-ard))**
 - `assistant`: a chat panel on the right of the page, in the spirit of Dia. It answers through a model endpoint
-  you run yourself (Anthropic- or OpenAI-style) and can read the page you are on. The model has no tools.
+  you run yourself (Anthropic- or OpenAI-style) and can read the page you are on. In chat the model has no tools.
+  The Assistant can also carry out a task in the current tab after you allow it, asking before risky clicks,
+  sign-in pages and unknown sites, and never typing into password, card or code fields.
 - `notes`: plain notes in a side panel, kept on the Mac.
-- To make these possible the plugin system gained two small things: `Box` can scroll (`scroll="start" | "end"`), and
+- To make these possible the plugin system gained three small things: `Box` can scroll (`scroll="start" | "end"`),
+  the `pageControl` permission (`ardia.page.begin`, `snapshot`, `act`, `end`) lets a plugin operate one tab you
+  allow for one task, with the limits enforced by the browser, and
   the setting `pluginOwnEndpoints` lets the owner list servers of his own (IPv4:port) that a plugin may reach over
   plain http on a private address. A plugin cannot set that list itself, loopback and link-local addresses never
   qualify, and the plugin must still name the host in its manifest. This relaxes upstream's plugin fetch policy on
@@ -89,7 +93,8 @@ Based on Ardia **v0.2.49** (Chromium 158). Work happens on the [`ard`](../../tre
   Style This Site follows the idea of Zen's and Arc's "boosts", and the RSS / Atom live folder follows Zen's live
   folders. All six are re-implementations written for this code base; no code from Yab, Zen or Arc is in this
   repository.
-- The Assistant panel follows the idea of Dia's side panel.
+- The Assistant panel follows the idea of Dia's side panel. Its agent mode follows the idea of Yab's and Dia's page
+  agents and the design of my earlier home-made browser.
 
 ## What it does not have
 

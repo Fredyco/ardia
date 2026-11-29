@@ -1,0 +1,245 @@
+import { ardia, PluginError, type PageAct, type PageActResult, type PageRef, type PageSnapshot } from "@ardia/plugin-sdk";
+import { AGENT_SYSTEM, compact, describe, formatSnapshot, hostsInText, navTarget, parseAction, quoted, riskyLabel, siteOfUrl, type AgentAction } from "./agentRules";
+import { chat, type Turn } from "./model";
+
+export type AgentLine =
+  | { kind: "task"; text: string }
+  | { kind: "step"; text: string; note?: string; outcome?: string }
+  | { kind: "confirm"; question: string; answer?: "allowed" | "skipped" }
+  | { kind: "answer"; text: string }
+  | { kind: "question"; text: string }
+  | { kind: "error"; text: string };
+
+export type AgentState = { lines: AgentLine[]; running: boolean; asking: boolean; confirming: boolean };
+
+export const MAX_STEPS = 30;
+const MAX_BAD_REPLIES = 3;
+const MAX_REPEATS = 3;
+const REPLY_TOKENS = 700;
+const SHOWN_LINES = 80;
+const SESSION_OVER = /^(The page session ended|No page session is open)/;
+
+let state: AgentState = { lines: [], running: false, asking: false, confirming: false };
+let runId = 0;
+let pendingConfirm: ((allowed: boolean) => void) | null = null;
+let memory: { tabId: string; task: string; messages: Turn[]; allowed: Set<string> } | null = null;
+const watchers = new Set<() => void>();
+
+export const agentState = () => state;
+export const watchAgent = (watcher: () => void) => {
+  watchers.add(watcher);
+  return () => void watchers.delete(watcher);
+};
+
+function change(next: Partial<AgentState>) {
+  state = { ...state, ...next };
+  if (state.lines.length > SHOWN_LINES) state = { ...state, lines: state.lines.slice(-SHOWN_LINES) };
+  for (const watcher of watchers) watcher();
+}
+
+const addLine = (line: AgentLine) => change({ lines: [...state.lines, line] });
+
+function updateLast(kind: AgentLine["kind"], patch: Partial<AgentLine>) {
+  const lines = [...state.lines];
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const line = lines[i];
+    if (line?.kind === kind) {
+      lines[i] = { ...line, ...patch } as AgentLine;
+      break;
+    }
+  }
+  change({ lines });
+}
+
+const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+function askUser(id: number, question: string): Promise<boolean> {
+  addLine({ kind: "confirm", question });
+  change({ confirming: true });
+  return new Promise<boolean>((resolve) => {
+    pendingConfirm = (allowed) => {
+      pendingConfirm = null;
+      if (id === runId) {
+        updateLast("confirm", { answer: allowed ? "allowed" : "skipped" });
+        change({ confirming: false });
+      }
+      resolve(allowed);
+    };
+  });
+}
+
+export const answerConfirm = (allowed: boolean) => pendingConfirm?.(allowed);
+
+export function stopAgent() {
+  if (!state.running) return;
+  runId++;
+  pendingConfirm?.(false);
+  memory = null;
+  void ardia.page.end().catch(() => undefined);
+  addLine({ kind: "error", text: "Stopped." });
+  change({ running: false, asking: false, confirming: false });
+}
+
+export function clearAgent() {
+  if (state.running) return;
+  memory = null;
+  change({ lines: [], asking: false });
+}
+
+async function activeTab(windowId: string | undefined): Promise<string | null> {
+  const windows = await ardia.tabs.windows();
+  const window = windows.find((w) => w.id === windowId) ?? windows.find((w) => w.focused) ?? windows[0];
+  return window?.tabs.find((t) => t.active)?.id ?? null;
+}
+
+function languageLine(): string {
+  const language = ardia.settings.get<string>("language", "auto");
+  return language === "id" ? "\n- The user wants Indonesian: write them in Indonesian." : language === "en" ? "\n- The user wants English: write them in English." : "";
+}
+
+type Check = { go: true } | { go: false; told: string };
+
+async function checkRules(id: number, act: AgentAction, snap: PageSnapshot, allowed: Set<string>): Promise<Check> {
+  const site = siteOfUrl(snap.url) || "this page";
+  const secretPage = snap.refs.some((r) => r.redacted);
+  const target: PageRef | undefined = "ref" in act ? snap.refs.find((r) => r.ref === act.ref) : undefined;
+  const refused = { go: false, told: 'The user did not allow this. Do not try it again; finish or use "ask".' } as const;
+  if (act.action === "click") {
+    if (target?.redacted) return { go: false, told: 'That is a password, card or code field. The user fills it: use "ask".' };
+    const label = target?.name ?? "";
+    if ((riskyLabel(label) || secretPage) && !(await askUser(id, `Click ${label ? quoted(label.slice(0, 80)) : "this element"} on ${site}?`))) return refused;
+  }
+  if (act.action === "type") {
+    if (target?.redacted) return { go: false, told: 'That is a password, card or code field. You must not type there: use "ask" so the user fills it.' };
+    if (act.enter && secretPage && !(await askUser(id, `Submit this form on ${site}?`))) return refused;
+  }
+  if (act.action === "navigate") {
+    const goal = navTarget(act.url, allowed);
+    if (!goal) return { go: false, told: "That address cannot be opened (only http and https addresses without a user name or password)." };
+    if (goal.ask && !(await askUser(id, `Open ${goal.site}?`))) return { go: false, told: `The user did not allow opening ${goal.site}. Do not try it again; finish or use "ask".` };
+    allowed.add(goal.site);
+    act.url = goal.url;
+  }
+  return { go: true };
+}
+
+function pageAct(tabId: string, act: AgentAction): PageAct | null {
+  switch (act.action) {
+    case "click":
+      return { tabId, action: "click", ref: act.ref };
+    case "type":
+      return { tabId, action: "type", ref: act.ref, text: act.text, enter: act.enter };
+    case "key":
+      return { tabId, action: "key", key: act.key };
+    case "scroll":
+      return { tabId, action: "scroll", dir: act.dir };
+    case "navigate":
+      return { tabId, action: "navigate", url: act.url };
+    case "back":
+      return { tabId, action: "back" };
+    case "wait":
+      return { tabId, action: "wait", ms: act.ms };
+    default:
+      return null;
+  }
+}
+
+function told(result: PageActResult): string {
+  if (!result.ok) return `That did not work: ${result.reason}`;
+  const done = `${result.done.charAt(0).toUpperCase()}${result.done.slice(1)}.`;
+  return result.verified === false ? `${done} The field's new content could not be read back; check the snapshot.` : done;
+}
+
+export async function runAgent(input: string, windowId: string | undefined) {
+  const task = input.trim();
+  if (!task || state.running) return;
+  const id = ++runId;
+  const live = () => id === runId;
+  const continuing = state.asking && memory !== null;
+  if (!continuing) change({ lines: [] });
+  addLine({ kind: "task", text: task });
+  change({ running: true, asking: false, confirming: false });
+  const finish = (line: AgentLine, asking = false) => {
+    if (!live()) return;
+    addLine(line);
+    change({ running: false, asking, confirming: false });
+    if (!asking) memory = null;
+  };
+  let tabId: string | null;
+  try {
+    tabId = await activeTab(windowId);
+  } catch (error) {
+    return finish({ kind: "error", text: errorText(error) });
+  }
+  if (!tabId) return finish({ kind: "error", text: "There is no tab to work in." });
+  const reuse = continuing && memory?.tabId === tabId ? memory : null;
+  const messages: Turn[] = reuse?.messages ?? [];
+  const allowed = reuse?.allowed ?? new Set<string>();
+  for (const site of hostsInText(task)) allowed.add(site);
+  const firstTask = reuse?.task ?? task;
+  memory = { tabId, task: firstTask, messages, allowed };
+  try {
+    const begun = await ardia.page.begin({ tabId, task: firstTask === task ? task : `${firstTask} (you answered: ${task})` });
+    if (!live()) return void ardia.page.end().catch(() => undefined);
+    if (!begun.allowed) return finish({ kind: "error", text: "You didn't allow the Assistant to operate this tab." });
+  } catch (error) {
+    return finish({ kind: "error", text: errorText(error) });
+  }
+  const system = AGENT_SYSTEM + languageLine();
+  let last = "";
+  let bad = 0;
+  let repeat = 0;
+  let lastKey = "";
+  try {
+    for (let n = 1; n <= MAX_STEPS; n++) {
+      if (!live()) return;
+      const snap = await ardia.page.snapshot({ tabId });
+      if (!live()) return;
+      const here = siteOfUrl(snap.url);
+      if (here) allowed.add(here);
+      const head = n === 1 ? `${reuse ? "The user says" : "Task"}: ${task}\n` : `Result of your last action: ${last}\n`;
+      messages.push({ role: "user", content: `${head}\n${formatSnapshot(snap)}` });
+      const reply = await chat(system, compact(messages), REPLY_TOKENS);
+      if (!live()) return;
+      messages.push({ role: "assistant", content: reply.slice(0, 4000) });
+      const parsed = parseAction(reply);
+      if (!parsed) {
+        if (++bad >= MAX_BAD_REPLIES) return finish({ kind: "error", text: "The model did not answer in the form the agent needs. Another model may do better." });
+        last = 'Your reply was not one JSON object with a known "action". Answer with exactly one JSON object.';
+        continue;
+      }
+      const { act, thought } = parsed;
+      if (act.action === "done") return finish({ kind: "answer", text: act.answer || "Done." });
+      if (act.action === "ask") return finish({ kind: "question", text: act.question }, true);
+      const key = `${JSON.stringify(act)}|${snap.url}`;
+      repeat = key === lastKey ? repeat + 1 : 1;
+      lastKey = key;
+      if (repeat > MAX_REPEATS) return finish({ kind: "error", text: "The agent kept repeating the same step without getting further, so it stopped." });
+      addLine({ kind: "step", text: describe(act, snap), ...(thought ? { note: thought } : {}) });
+      const check = await checkRules(id, act, snap, allowed);
+      if (!live()) return;
+      if (!check.go) {
+        last = check.told;
+        updateLast("step", { outcome: "Skipped" });
+        continue;
+      }
+      const request = pageAct(tabId, act);
+      if (!request) continue;
+      try {
+        const result = await ardia.page.act(request);
+        last = told(result);
+        if (!result.ok) updateLast("step", { outcome: result.reason });
+      } catch (error) {
+        if (error instanceof PluginError && SESSION_OVER.test(error.message)) return finish({ kind: "error", text: error.message });
+        last = `That did not work: ${errorText(error).slice(0, 200)}`;
+        updateLast("step", { outcome: errorText(error).slice(0, 200) });
+      }
+      if (repeat === MAX_REPEATS) last += " You have now done exactly this three times; do something else.";
+    }
+    finish({ kind: "error", text: `Stopped after ${MAX_STEPS} steps without finishing. You can tell it to continue.` });
+  } catch (error) {
+    finish({ kind: "error", text: errorText(error) });
+  } finally {
+    if (live()) void ardia.page.end().catch(() => undefined);
+  }
+}

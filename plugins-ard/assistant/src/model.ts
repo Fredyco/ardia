@@ -53,26 +53,25 @@ export function systemPrompt(page: Page, language: string): string {
   return lines.join("\n");
 }
 
-export async function ask(history: Turn[], page: Page): Promise<string> {
+export async function chat(system: string, messages: Turn[], maxTokens: number): Promise<string> {
   const baseUrl = ardia.settings.get<string>("baseUrl", "").trim();
   if (!baseUrl) throw new Error("Set the proxy address first: Settings › Plugins › Assistant.");
   const style = ardia.settings.get<string>("style", "anthropic");
   const model = ardia.settings.get<string>("model", "claude-opus").trim() || "claude-opus";
   const key = (await ardia.secrets.get("apiKey").catch(() => undefined)) ?? "";
-  const system = systemPrompt(page, ardia.settings.get<string>("language", "auto"));
-  const messages = history.slice(-HISTORY_TURNS).map((t) => ({ role: t.role, content: t.content }));
+  const turns = messages.map((t) => ({ role: t.role, content: t.content }));
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (key) headers.authorization = `Bearer ${key}`;
   let url: string;
   let body: string;
   if (style === "openai") {
     url = `${apiBase(baseUrl)}/chat/completions`;
-    body = JSON.stringify({ model, max_tokens: MAX_TOKENS, messages: [{ role: "system", content: system }, ...messages] });
+    body = JSON.stringify({ model, max_tokens: maxTokens, messages: [{ role: "system", content: system }, ...turns] });
   } else {
     url = `${apiBase(baseUrl)}/messages`;
     headers["anthropic-version"] = "2023-06-01";
     if (key) headers["x-api-key"] = key;
-    body = JSON.stringify({ model, max_tokens: MAX_TOKENS, system, messages });
+    body = JSON.stringify({ model, max_tokens: maxTokens, system, messages: turns });
   }
   // Only an own endpoint (plain http on a private address) may wait longer than a minute.
   const timeoutMs = /^http:/i.test(url) ? 280_000 : 60_000;
@@ -87,4 +86,8 @@ export async function ask(history: Turn[], page: Page): Promise<string> {
   const answer = answerOf(json);
   if (!answer) throw new Error("The proxy answered without any text.");
   return answer;
+}
+
+export function ask(history: Turn[], page: Page): Promise<string> {
+  return chat(systemPrompt(page, ardia.settings.get<string>("language", "auto")), history.slice(-HISTORY_TURNS), MAX_TOKENS);
 }

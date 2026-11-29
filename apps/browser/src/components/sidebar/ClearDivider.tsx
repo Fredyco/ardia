@@ -4,7 +4,7 @@ import { useTheme } from "../ui/theme";
 import { ContextMenuArea, Divider, drawnSymbol, sidebarLineHeight, space, Text, tintedImage, useHover } from "../ui";
 import { TAB_ROW } from "./tokens";
 import { HoverSlot } from "../ui/HoverSlot";
-import { closeAllTabs } from "../../state/sidebar/clearTabs";
+import { closeAllTabs, unloadPinnedTabs } from "../../state/sidebar/clearTabs";
 import { tidy as tidyTabs } from "../../state/sidebar/tidyUi";
 import { openSidebarMenu } from "../../state/sidebar/menus";
 import { PINNED_FOLD_TITLES, togglePinnedFold } from "../../state/sidebar/pinnedFold";
@@ -45,6 +45,22 @@ export const ClearDivider = memo(function ClearDivider({ windowId, profileId, li
         }}
       >
         {pinned ? <HoverSlot hovered={foldShown} width="content" reserve="hover" align="start" hover={<FoldButton pinned={pinned} onPress={() => togglePinnedFold(profileId)} />} /> : null}
+        {pinned ? (
+          <HoverSlot
+            hovered={shown}
+            width="content"
+            reserve="hover"
+            align="start"
+            hover={
+              <DividerButton
+                title="Unload"
+                label="Unload pinned tabs: close their pages and return them to their saved addresses"
+                onPress={() => unloadPinnedTabs(windowId, profileId, { consent: consentToken() })}
+                icon={(color) => drawnSymbol({ name: "moon.zzz", size: 9, weight: "semibold", color, style: CLEAR_ARROW })}
+              />
+            }
+          />
+        ) : null}
         <View style={{ flex: 1, height: 1, overflow: "hidden" }}>
           {lineWidth ? (
             <View style={{ position: "absolute", left: 0, bottom: 0, width: lineWidth, height: DASH_BOX_HEIGHT, borderBottomWidth: 1, borderStyle: "dashed", borderColor: theme.pinnedDivider }} />

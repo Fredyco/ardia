@@ -1,6 +1,8 @@
 import { closeTab } from "../browser/actions";
 import { useBrowser } from "../browser/store";
-import { plural } from "../browser/model";
+import { activeTabId, plural } from "../browser/model";
+import { showToast } from "../app/toasts";
+import { closeIntent } from "../tabs/tabs";
 import { cleanedTabsFor } from "../pins/closedTabs";
 import { canUndoClear, clearedTabIds, type ClearedTabs } from "../pins/clearedTabs";
 import { live } from "../live/store";
@@ -18,6 +20,24 @@ export function closeAllTabs(windowId: string, user?: ByUser) {
   if (!cleared || !count) return;
   if (cleared.selectedTabId) noteClearClosedSelectedTab(user?.consent);
   showClearUndo(cleared, "Clear", `Cleared ${plural(count, "Tab")}`, "arrow.down");
+}
+
+export function unloadPinnedTabs(windowId: string, profileId: string, user: ByUser) {
+  const s = store();
+  const shown = activeTabId(s, windowId, profileId);
+  const pages = new Set<string>();
+  let tabs = 0;
+  for (const t of Object.values(s.tabs)) {
+    if (t.pin?.as !== "row" || t.profileId !== profileId || t.id === shown) continue;
+    const intent = closeIntent(s, t.id);
+    if (intent.kind !== "unload" || intent.ids.includes(shown ?? "")) continue;
+    tabs++;
+    for (const id of intent.ids) pages.add(id);
+  }
+  if (!pages.size) return void showToast(windowId, "No pinned tabs to unload", undefined, { icon: "moon.zzz", key: "unloadPinned" });
+  const ids = [...pages];
+  s.closeTabs(ids, userClose(ids, user, { keepTopApps: false }));
+  showToast(windowId, `Unloaded ${plural(tabs, "Pinned Tab")}`, undefined, { icon: "moon.zzz", key: "unloadPinned" });
 }
 
 export function closeDuplicateTabs(windowId: string, user?: ByUser) {

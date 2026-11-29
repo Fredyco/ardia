@@ -123,6 +123,25 @@ export type OmniboxSuggestion = { title: string; url: string; subtitle?: string;
 
 export type ActivePageSnapshot = { tabId: string; url: string; title: string; text: string; selection: string; lang: string };
 
+export type PageRef = { ref: string; role: string; name?: string; value?: string; checked?: boolean; disabled?: boolean; offscreen?: boolean; redacted?: boolean };
+
+export type PageSnapshot = { tabId: string; url: string; title: string; refs: PageRef[]; text: string; truncated: boolean };
+
+export type PageKey = "Enter" | "Escape" | "Tab" | "Backspace" | "Delete" | "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight" | "PageUp" | "PageDown" | "Home" | "End" | "Space";
+
+export type PageAct =
+  | { tabId: string; action: "click"; ref: string }
+  | { tabId: string; action: "type"; ref: string; text: string; enter?: boolean }
+  | { tabId: string; action: "key"; key: PageKey }
+  | { tabId: string; action: "scroll"; dir?: "up" | "down" }
+  | { tabId: string; action: "navigate"; url: string }
+  | { tabId: string; action: "back" }
+  | { tabId: string; action: "wait"; ms?: number };
+
+export type PageActResult = ({ ok: true; done: string; settled?: boolean; verified?: boolean } | { ok: false; reason: string }) & { actionsLeft: number };
+
+export type PageSession = { allowed: boolean; tabId?: string; maxActions?: number; expiresInMs?: number };
+
 export type WorkspaceSnapshotOptions = { window?: string | null; profile?: string | null; usage?: boolean };
 
 export type WorkspaceOp = Record<string, unknown> & { op: string };
@@ -282,6 +301,10 @@ export const HOST_METHODS = {
   secretDelete: "secrets.delete",
   pageOpen: "page.open",
   pagePost: "page.post",
+  pageBegin: "page.begin",
+  pageSnapshot: "page.snapshot",
+  pageAct: "page.act",
+  pageEnd: "page.end",
   fetch: "net.fetch",
   programsStatus: "programs.status",
   programsRelink: "programs.relink",

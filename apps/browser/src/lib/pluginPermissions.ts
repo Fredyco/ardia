@@ -6,7 +6,7 @@ import { stateAccessOf, stateGranted, stateMissing, type StateAccess } from "./p
 export const PLUGIN_PERMISSIONS = ["tabs", "fullUrls", "commands", "network", "control"] as const;
 export type PluginPermission = (typeof PLUGIN_PERMISSIONS)[number];
 
-export const PERMISSION_KEYS = ["tabs", "fullUrls", "activePage", "workspace", "commands", "storage", "secrets", "network", "control", "state"] as const;
+export const PERMISSION_KEYS = ["tabs", "fullUrls", "activePage", "workspace", "commands", "storage", "secrets", "network", "control", "state", "pageControl"] as const;
 export type PermissionKey = (typeof PERMISSION_KEYS)[number];
 export const TAB_ACCESS = ["read", "write"] as const;
 export type TabAccess = (typeof TAB_ACCESS)[number];
@@ -23,11 +23,12 @@ export type PluginPermissions = {
   network: NetworkAccess;
   control: boolean;
   state: StateAccess | false;
+  pageControl: boolean;
 };
 
-export const NO_PERMISSIONS: PluginPermissions = { tabs: false, fullUrls: false, activePage: false, workspace: false, commands: false, storage: false, secrets: false, network: false, control: false, state: false };
+export const NO_PERMISSIONS: PluginPermissions = { tabs: false, fullUrls: false, activePage: false, workspace: false, commands: false, storage: false, secrets: false, network: false, control: false, state: false, pageControl: false };
 
-const BOOLEAN_KEYS = ["fullUrls", "activePage", "workspace", "commands", "storage", "secrets", "control"] as const;
+const BOOLEAN_KEYS = ["fullUrls", "activePage", "workspace", "commands", "storage", "secrets", "control", "pageControl"] as const;
 
 export function legacyPermissions(given: unknown): unknown {
   if (!Array.isArray(given)) return given;

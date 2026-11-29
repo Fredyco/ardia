@@ -97,6 +97,7 @@ function permissionLines(m: PluginManifest): ConsentLine[] {
   if (p.tabs) lines.push({ icon: "square.on.square", text: `${p.fullUrls ? "Sees the full address and title of your tabs" : "Sees the address (without what follows ? or #) and title of your tabs"}${p.tabs === "write" ? ", and can open, close and switch tabs" : ""}` });
   if (p.workspace) lines.push({ icon: "square.grid.2x2", text: "Sees and rearranges every window, tab and group: it can move, close and group your tabs" });
   if (p.activePage) lines.push({ icon: "text.magnifyingglass", text: "Reads the text of the tab you're on, for 30 seconds after you use it. Never in private windows" });
+  if (p.pageControl) lines.push({ icon: "cursorarrow", text: "Can click, type and navigate in a tab you hand it, one task at a time, after you allow each task. Never in private windows, never into password, card or code fields" });
   if (m.hooks.length) lines.push({ icon: "bell", text: `Hears these events: ${m.hooks.join(", ")}` });
   lines.push(...stateLines(p));
   if (p.commands) lines.push({ icon: "command", text: "Runs Ard commands, like opening and closing tabs" });

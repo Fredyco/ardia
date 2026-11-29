@@ -15,6 +15,10 @@ import {
   type TabsChange,
   type WorkspaceChange,
   type InputBoxOptions,
+  type PageAct,
+  type PageActResult,
+  type PageSession,
+  type PageSnapshot,
   type PanelResult,
   type PluginTabInfo,
   type PluginWindowInfo,
@@ -275,6 +279,12 @@ export function createArdia(rpc: Rpc, registry: Registry, state: ApiState) {
         rpc.request<{ tabId: string; windowId: string }>(M.pageOpen, options),
       post: (view: string, message: unknown) => rpc.request(M.pagePost, { view, message }).then(() => undefined),
       onMessage: (listener: PageMessageListener): Disposable => addTo(registry.pages, listener),
+    },
+    page: {
+      begin: (options: { tabId: string; task: string }) => rpc.request<PageSession>(M.pageBegin, options),
+      snapshot: (options: { tabId: string }) => rpc.request<PageSnapshot>(M.pageSnapshot, options),
+      act: (action: PageAct) => rpc.request<PageActResult>(M.pageAct, { ...action }),
+      end: () => rpc.request(M.pageEnd).then(() => undefined),
     },
     programs: {
       status: () => rpc.request<ProgramsStatus>(M.programsStatus),

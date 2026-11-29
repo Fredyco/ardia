@@ -46,6 +46,7 @@ const permissionKeys = closed({
     ],
     description: "Redacted state events it hears and tab and group intents it may ask for",
   },
+  pageControl: { type: "boolean", description: "Click, type and navigate in one tab you hand it, one task at a time, after you allow each task" },
 });
 
 const permissions: JsonSchema = { ...permissionKeys, anyOf: statePrerequisites };

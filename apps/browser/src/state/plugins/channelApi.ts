@@ -17,6 +17,7 @@ import { markPluginReady } from "./activation";
 import { isPagePath, openPluginPage } from "./pages";
 import { valuesFor } from "./values";
 import { netFetch, readActivePage, secretsMethod, storageMethod } from "./channelData";
+import { actOnPage, beginPage, endPage, snapshotPage } from "./channelPage";
 import { UI_METHODS, uiMethod } from "./channelUi";
 import { programsStatus, relinkOwnPrograms } from "./programs";
 import { subscribeState } from "./stateEvents";
@@ -128,6 +129,14 @@ export function answerMethod(c: ChannelCaller, m: PluginManifest, method: string
       return readActivePage(c, m);
     case "page.open":
       return openPage(c.name, m, params);
+    case "page.begin":
+      return beginPage(c, m, params);
+    case "page.snapshot":
+      return snapshotPage(c, m, params);
+    case "page.act":
+      return actOnPage(c, m, params);
+    case "page.end":
+      return endPage(c);
     case "tools.call":
       return toolsCall(c.name, m, params);
     case "net.fetch":

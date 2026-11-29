@@ -1072,6 +1072,41 @@
    ]
   },
   {
+   "id": "plugin-method:page.begin",
+   "source": "plugin",
+   "guard": "Needs pageControl; the tab must be an eligible web tab (no private profile, peek or internal page) shown in its window; the user allows the task in a sheet in that window; one session per plugin, ended by page.end, Stop, tab close, process stop, 60 actions or 10 minutes",
+   "checks": [
+    "apps/browser/src/state/plugins/channelApi.ts#case \"page.begin\"",
+    "apps/browser/src/state/plugins/channelPage.ts#beginPage"
+   ]
+  },
+  {
+   "id": "plugin-method:page.snapshot",
+   "source": "plugin",
+   "guard": "Only the session's tab, re-checked after the engine read; redacted fields keep no value; refs, text and labels capped; page text is data",
+   "checks": [
+    "apps/browser/src/state/plugins/channelApi.ts#case \"page.snapshot\"",
+    "apps/browser/src/state/plugins/channelPage.ts#snapshotPage"
+   ]
+  },
+  {
+   "id": "plugin-method:page.act",
+   "source": "plugin",
+   "guard": "Only the session's tab; action from PAGE_ACTIONS; refs only from the latest snapshot of the same address and never a redacted one, with the focused field re-checked before and after typing; text at most 4000 characters through checkedInput; keys from PAGE_KEYS; navigate through pluginWebUrl (http(s), no credentials)",
+   "checks": [
+    "apps/browser/src/state/plugins/channelApi.ts#case \"page.act\"",
+    "apps/browser/src/state/plugins/channelPage.ts#actOnPage"
+   ]
+  },
+  {
+   "id": "plugin-method:page.end",
+   "source": "plugin",
+   "guard": "Ends only the caller's own session; no input",
+   "checks": [
+    "apps/browser/src/state/plugins/channelApi.ts#case \"page.end\""
+   ]
+  },
+  {
    "id": "plugin-method:programs.relink",
    "source": "plugin",
    "guard": "The plugin's own programs only; reserved names need the signed pin",

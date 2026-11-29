@@ -146,7 +146,7 @@ function AgentPane({ windowId }: { windowId: string | undefined }) {
           change({ round: chat.round + 1 });
           return runAgent(task, windowId);
         }}>
-        <Form.TextField id={`t${chat.round}`} placeholder={agent.asking ? "Your answer…" : "What should it do in this tab?"} multiline autoFocus />
+        <Form.TextField id={`t${chat.round}`} placeholder={agent.asking ? "Your answer…" : "What should it do in this tab?"} autoFocus />
       </Form>
     </Box>
   );
@@ -181,7 +181,7 @@ function ChatPane({ state }: { state: Chat }) {
         <Button title="New chat" icon="square.and.pencil" variant="plain" disabled={state.busy || state.turns.length === 0} onPress={newChat} />
       </Box>
       <Form submitTitle="Send" isLoading={state.busy} onSubmit={(values) => send(String(values[`q${state.round}`] ?? ""), values.usePage !== false)}>
-        <Form.TextField id={`q${state.round}`} placeholder="Ask anything…" multiline autoFocus />
+        <Form.TextField id={`q${state.round}`} placeholder="Ask anything…" autoFocus />
         <Form.Toggle id="usePage" label="Use this page" defaultValue={state.usePage} onChange={(value) => change({ usePage: value })} />
       </Form>
     </Box>

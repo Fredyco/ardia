@@ -22,6 +22,7 @@ const SESSION_OVER = /^(The page session ended|No page session is open)/;
 let state: AgentState = { lines: [], running: false, asking: false, confirming: false };
 let runId = 0;
 let pendingConfirm: ((allowed: boolean) => void) | null = null;
+const MAX_KEPT_TURNS = 40;
 let memory: { tabId: string; task: string; messages: Turn[]; allowed: Set<string> } | null = null;
 const watchers = new Set<() => void>();
 
@@ -74,7 +75,6 @@ export function stopAgent() {
   if (!state.running) return;
   runId++;
   pendingConfirm?.(false);
-  memory = null;
   void ardia.page.end().catch(() => undefined);
   addLine({ kind: "error", text: "Stopped." });
   change({ running: false, asking: false, confirming: false });
@@ -155,7 +155,8 @@ export async function runAgent(input: string, windowId: string | undefined) {
   if (!task || state.running) return;
   const id = ++runId;
   const live = () => id === runId;
-  const continuing = state.asking && memory !== null;
+  const wasAsking = state.asking;
+  const continuing = memory !== null;
   if (!continuing) change({ lines: [] });
   addLine({ kind: "task", text: task });
   change({ running: true, asking: false, confirming: false });
@@ -163,7 +164,6 @@ export async function runAgent(input: string, windowId: string | undefined) {
     if (!live()) return;
     addLine(line);
     change({ running: false, asking, confirming: false });
-    if (!asking) memory = null;
   };
   let tabId: string | null;
   try {
@@ -173,13 +173,15 @@ export async function runAgent(input: string, windowId: string | undefined) {
   }
   if (!tabId) return finish({ kind: "error", text: "There is no tab to work in." });
   const reuse = continuing && memory?.tabId === tabId ? memory : null;
+  if (continuing && !reuse) change({ lines: [{ kind: "task", text: task }] });
   const messages: Turn[] = reuse?.messages ?? [];
+  if (messages.length > MAX_KEPT_TURNS) messages.splice(0, messages.length - MAX_KEPT_TURNS);
   const allowed = reuse?.allowed ?? new Set<string>();
   for (const site of hostsInText(task)) allowed.add(site);
   const firstTask = reuse?.task ?? task;
   memory = { tabId, task: firstTask, messages, allowed };
   try {
-    const begun = await ardia.page.begin({ tabId, task: firstTask === task ? task : `${firstTask} (you answered: ${task})` });
+    const begun = await ardia.page.begin({ tabId, task: !reuse ? task : wasAsking ? `${firstTask} (you answered: ${task})` : `${task} (a follow-up to: ${firstTask})` });
     if (!live()) return void ardia.page.end().catch(() => undefined);
     if (!begun.allowed) return finish({ kind: "error", text: "You didn't allow the Assistant to operate this tab." });
   } catch (error) {
@@ -197,7 +199,7 @@ export async function runAgent(input: string, windowId: string | undefined) {
       if (!live()) return;
       const here = siteOfUrl(snap.url);
       if (here) allowed.add(here);
-      const head = n === 1 ? `${reuse ? "The user says" : "Task"}: ${task}\n` : `Result of your last action: ${last}\n`;
+      const head = n === 1 ? `${!reuse ? "Task" : wasAsking ? "The user answers" : "Follow-up task from the user (the conversation above is context; the page may have changed since)"}: ${task}\n` : `Result of your last action: ${last}\n`;
       messages.push({ role: "user", content: `${head}\n${formatSnapshot(snap)}` });
       const reply = await chat(system, compact(messages), REPLY_TOKENS);
       if (!live()) return;

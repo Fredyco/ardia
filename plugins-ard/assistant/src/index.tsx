@@ -178,7 +178,7 @@ function AgentPane({ windowId }: { windowId: string | undefined }) {
       </Box>
       <Box direction="row" gap="s" paddingX="s" wrap>
         {agent.running ? <Button title="Stop" icon="stop.fill" tone="destructive" variant="secondary" onPress={stopAgent} /> : null}
-        <Button title="Clear" icon="square.and.pencil" variant="plain" disabled={agent.running || agent.lines.length === 0} onPress={clearAgent} />
+        <Button title="New task" icon="square.and.pencil" variant="plain" disabled={agent.running || agent.lines.length === 0} onPress={clearAgent} />
       </Box>
       <InputBox round={chat.round} placeholder={agent.asking ? "Your answer… (Enter runs, Shift+Enter for a new line)" : "What should it do in this tab? (Enter runs)"} onSubmit={(text) => startTask(text, windowId)} />
       <Box direction="row" justify="end" paddingX="s">

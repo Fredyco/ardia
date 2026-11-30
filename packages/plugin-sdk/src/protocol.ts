@@ -136,7 +136,10 @@ export type PageAct =
   | { tabId: string; action: "scroll"; dir?: "up" | "down" }
   | { tabId: string; action: "navigate"; url: string }
   | { tabId: string; action: "back" }
-  | { tabId: string; action: "wait"; ms?: number };
+  | { tabId: string; action: "wait"; ms?: number }
+  | { tabId: string; action: "upload"; ref: string; files: string[] };
+
+export type PageAttachedFile = { id: string; name: string };
 
 export type PageActResult = ({ ok: true; done: string; settled?: boolean; verified?: boolean } | { ok: false; reason: string }) & { actionsLeft: number };
 
@@ -305,6 +308,8 @@ export const HOST_METHODS = {
   pageSnapshot: "page.snapshot",
   pageAct: "page.act",
   pageEnd: "page.end",
+  pageAttach: "page.attach",
+  pageDetach: "page.detach",
   fetch: "net.fetch",
   programsStatus: "programs.status",
   programsRelink: "programs.relink",

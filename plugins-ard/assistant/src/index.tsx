@@ -1,5 +1,5 @@
 import { ardia, definePlugin, Box, Button, EmptyState, Form, Markdown, Text, WebView, useEffect, useState, type ViewProps } from "@ardia/plugin-sdk";
-import { agentState, answerConfirm, clearAgent, runAgent, stopAgent, watchAgent, type AgentLine, type AgentState } from "./agent";
+import { agentState, answerConfirm, attachFiles, clearAgent, removeFiles, runAgent, stopAgent, watchAgent, type AgentLine, type AgentState } from "./agent";
 import { ask, type Page, type Turn } from "./model";
 
 type Shown = Turn & { failed?: boolean; about?: string };
@@ -170,7 +170,7 @@ function AgentPane({ windowId }: { windowId: string | undefined }) {
     <Box grow gap="s">
       <Box scroll="end" gap="m" padding="s">
         {agent.lines.length === 0 ? (
-          <EmptyState icon="cursorarrow" title="Give the Assistant a task" description="It works in the tab you are on after you allow it, asks before risky clicks, sign-in pages and unknown sites, and never types into password, card or code fields." />
+          <EmptyState icon="cursorarrow" title="Give the Assistant a task" description="It works in the tab you are on after you allow it, asks before risky clicks, uploads, sign-in pages and unknown sites, and never types into password, card or code fields. Attach files (⌘A in a folder picks all) to have it upload them to a form." />
         ) : (
           agent.lines.map((line, index) => <AgentRow key={`${index}`} line={line} waiting={index === waitingIndex} />)
         )}
@@ -178,8 +178,17 @@ function AgentPane({ windowId }: { windowId: string | undefined }) {
       </Box>
       <Box direction="row" gap="s" paddingX="s" wrap>
         {agent.running ? <Button title="Stop" icon="stop.fill" tone="destructive" variant="secondary" onPress={stopAgent} /> : null}
-        <Button title="New task" icon="square.and.pencil" variant="plain" disabled={agent.running || agent.lines.length === 0} onPress={clearAgent} />
+        <Button title="New task" icon="square.and.pencil" variant="plain" disabled={agent.running || (agent.lines.length === 0 && agent.files.length === 0)} onPress={clearAgent} />
       </Box>
+      <Box direction="row" align="center" gap="s" paddingX="s" wrap>
+        <Button title={agent.files.length ? "Attach more" : "Attach files"} icon="paperclip" variant="secondary" disabled={agent.running || agent.attaching} onPress={() => void attachFiles()} />
+        {agent.files.length ? <Button title="Remove" icon="xmark" variant="plain" disabled={agent.running} onPress={removeFiles} /> : null}
+      </Box>
+      {agent.files.length ? (
+        <Box paddingX="s">
+          <Text size="caption" tone="secondary" lines={3}>{`Attached: ${agent.files.map((f) => f.name).join(", ")}`}</Text>
+        </Box>
+      ) : null}
       <InputBox round={chat.round} placeholder={agent.asking ? "Your answer… (Enter runs, Shift+Enter for a new line)" : "What should it do in this tab? (Enter runs)"} onSubmit={(text) => startTask(text, windowId)} />
       <Box direction="row" justify="end" paddingX="s">
         <Button title="Run" variant="primary" disabled={agent.running} onPress={() => startTask(takeDraft(), windowId)} />

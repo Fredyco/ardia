@@ -16,6 +16,7 @@ import {
   type WorkspaceChange,
   type InputBoxOptions,
   type PageAct,
+  type PageAttachedFile,
   type PageActResult,
   type PageSession,
   type PageSnapshot,
@@ -285,6 +286,8 @@ export function createArdia(rpc: Rpc, registry: Registry, state: ApiState) {
       snapshot: (options: { tabId: string }) => rpc.request<PageSnapshot>(M.pageSnapshot, options),
       act: (action: PageAct) => rpc.request<PageActResult>(M.pageAct, { ...action }),
       end: () => rpc.request(M.pageEnd).then(() => undefined),
+      attach: () => rpc.request<{ files: PageAttachedFile[] }>(M.pageAttach).then((r) => r.files),
+      detach: () => rpc.request(M.pageDetach).then(() => undefined),
     },
     programs: {
       status: () => rpc.request<ProgramsStatus>(M.programsStatus),

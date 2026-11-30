@@ -10,7 +10,8 @@ export type AgentLine =
   | { kind: "question"; text: string }
   | { kind: "error"; text: string };
 
-export type AgentState = { lines: AgentLine[]; running: boolean; asking: boolean; confirming: boolean };
+export type AttachedFile = { id: string; name: string };
+export type AgentState = { lines: AgentLine[]; running: boolean; asking: boolean; confirming: boolean; files: AttachedFile[]; attaching: boolean };
 
 export const MAX_STEPS = 30;
 const MAX_BAD_REPLIES = 3;
@@ -19,7 +20,7 @@ const REPLY_TOKENS = 700;
 const SHOWN_LINES = 80;
 const SESSION_OVER = /^(The page session ended|No page session is open)/;
 
-let state: AgentState = { lines: [], running: false, asking: false, confirming: false };
+let state: AgentState = { lines: [], running: false, asking: false, confirming: false, files: [], attaching: false };
 let runId = 0;
 let pendingConfirm: ((allowed: boolean) => void) | null = null;
 const MAX_KEPT_TURNS = 40;
@@ -80,10 +81,36 @@ export function stopAgent() {
   change({ running: false, asking: false, confirming: false });
 }
 
+export async function attachFiles() {
+  if (state.running || state.attaching) return;
+  change({ attaching: true });
+  try {
+    const files = await ardia.page.attach();
+    change({ files, attaching: false });
+  } catch (error) {
+    change({ attaching: false });
+    addLine({ kind: "error", text: errorText(error) });
+  }
+}
+
+export function removeFiles() {
+  if (state.running) return;
+  change({ files: [] });
+  void ardia.page.detach().catch(() => undefined);
+}
+
+const fileName = (id: string) => state.files.find((f) => f.id === id)?.name ?? id;
+
+function filesNote(): string {
+  if (!state.files.length) return "";
+  return `\nFiles the user attached (use their ids with "upload"): ${state.files.map((f) => `${f.id} ${quoted(f.name)}`).join(", ")}\n`;
+}
+
 export function clearAgent() {
   if (state.running) return;
   memory = null;
   change({ lines: [], asking: false });
+  removeFiles();
 }
 
 async function activeTab(windowId: string | undefined): Promise<string | null> {
@@ -113,6 +140,11 @@ async function checkRules(id: number, act: AgentAction, snap: PageSnapshot, allo
     if (target?.redacted) return { go: false, told: 'That is a password, card or code field. You must not type there: use "ask" so the user fills it.' };
     if (act.enter && secretPage && !(await askUser(id, `Submit this form on ${site}?`))) return refused;
   }
+  if (act.action === "upload") {
+    if (target?.redacted) return { go: false, told: "That field is off limits." };
+    const names = act.files.map((id) => quoted(fileName(id))).join(", ");
+    if (!(await askUser(id, `Upload ${names} to ${site}?`))) return refused;
+  }
   if (act.action === "navigate") {
     const goal = navTarget(act.url, allowed);
     if (!goal) return { go: false, told: "That address cannot be opened (only http and https addresses without a user name or password)." };
@@ -139,6 +171,8 @@ function pageAct(tabId: string, act: AgentAction): PageAct | null {
       return { tabId, action: "back" };
     case "wait":
       return { tabId, action: "wait", ms: act.ms };
+    case "upload":
+      return { tabId, action: "upload", ref: act.ref, files: act.files };
     default:
       return null;
   }
@@ -200,7 +234,7 @@ export async function runAgent(input: string, windowId: string | undefined) {
       const here = siteOfUrl(snap.url);
       if (here) allowed.add(here);
       const head = n === 1 ? `${!reuse ? "Task" : wasAsking ? "The user answers" : "Follow-up task from the user (the conversation above is context; the page may have changed since)"}: ${task}\n` : `Result of your last action: ${last}\n`;
-      messages.push({ role: "user", content: `${head}\n${formatSnapshot(snap)}` });
+      messages.push({ role: "user", content: `${head}${filesNote()}\n${formatSnapshot(snap)}` });
       const reply = await chat(system, compact(messages), REPLY_TOKENS);
       if (!live()) return;
       messages.push({ role: "assistant", content: reply.slice(0, 4000) });
@@ -217,7 +251,7 @@ export async function runAgent(input: string, windowId: string | undefined) {
       repeat = key === lastKey ? repeat + 1 : 1;
       lastKey = key;
       if (repeat > MAX_REPEATS) return finish({ kind: "error", text: "The agent kept repeating the same step without getting further, so it stopped." });
-      addLine({ kind: "step", text: describe(act, snap), ...(thought ? { note: thought } : {}) });
+      addLine({ kind: "step", text: describe(act, snap, fileName), ...(thought ? { note: thought } : {}) });
       const check = await checkRules(id, act, snap, allowed);
       if (!live()) return;
       if (!check.go) {

@@ -1,7 +1,7 @@
 import type { controlSnapshot } from "../../platform/control";
 
-export const PAGE_LIMITS = { actions: 60, sessionMs: 10 * 60_000, settleMs: 8000, refs: 300, textChars: 8000, labelChars: 120, typedChars: 4000, taskChars: 300, waitMs: [200, 5000] } as const;
-export const PAGE_ACTIONS = ["click", "type", "key", "scroll", "navigate", "back", "wait"] as const;
+export const PAGE_LIMITS = { actions: 60, sessionMs: 10 * 60_000, settleMs: 8000, refs: 300, textChars: 8000, labelChars: 120, typedChars: 4000, taskChars: 300, waitMs: [200, 5000], attachedFiles: 20, chooserWaitMs: 3000 } as const;
+export const PAGE_ACTIONS = ["click", "type", "key", "scroll", "navigate", "back", "wait", "upload"] as const;
 export const PAGE_KEYS = ["Enter", "Escape", "Tab", "Backspace", "Delete", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown", "Home", "End", "Space"] as const;
 export const PAGE_REF = /^e[0-9]{1,9}$/;
 

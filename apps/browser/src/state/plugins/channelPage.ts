@@ -4,8 +4,8 @@ import type { PluginManifest } from "../../lib/pluginManifest";
 import { PLATFORM_FEATURES } from "../../lib/platformFeatures";
 import { pluginWebUrl } from "../../lib/pluginWebUrl";
 import { minimizedUrl } from "../../lib/urlParts";
-import { controlCancel, controlClick, controlSnapshot, controlTabInput, controlWaitSettled } from "../../platform/control";
-import { confirm } from "../../platform/dialogs";
+import { controlCancel, controlClick, controlDevToolsClose, controlDevToolsOpen, controlDevToolsSend, controlSnapshot, controlTabInput, controlWaitSettled, onControlDevTools } from "../../platform/control";
+import { confirm, pickFiles } from "../../platform/dialogs";
 import { hideKeyedToast, showToast } from "../app/toasts";
 import { failure } from "../automation/automationMethods";
 import { isEligibleTab } from "../automation/automationWindows";
@@ -56,9 +56,13 @@ type Session = {
   forget(): void;
 };
 
+type AttachedFile = { id: string; name: string; path: string };
+
 const sessions = new Map<string, Session>();
 const endings = new Map<string, string>();
 const asking = new Set<string>();
+const attached = new Map<string, { run: number; files: AttachedFile[]; next: number }>();
+const picking = new Set<string>();
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 const toastKey = (name: string) => `plugin-page:${name}`;
@@ -159,7 +163,7 @@ export async function beginPage(c: Caller, m: PluginManifest, params: Record<str
   try {
     const answer = await confirm({
       title: `Let ${m.title} operate this tab?`,
-      message: `${task}\n\nIt can click, type, press keys and open addresses in this tab, at most ${PAGE_LIMITS.actions} actions within 10 minutes. It can't use password, card or code fields, and Stop ends it at any time.`,
+      message: `${task}\n\nIt can click, type, press keys, open addresses and upload files you attached in this tab, at most ${PAGE_LIMITS.actions} actions within 10 minutes. It can't use password, card or code fields, and Stop ends it at any time.`,
       confirmTitle: "Allow",
       cancelTitle: "Don't Allow",
       windowId,
@@ -200,6 +204,52 @@ export function endPage(c: Caller): Body {
   const session = sessions.get(c.name);
   if (session && session.run === c.run) endSession(c.name, NO_SESSION);
   return { result: { ok: true } };
+}
+
+const listedFiles = (files: AttachedFile[]) => files.map(({ id, name }) => ({ id, name }));
+
+function attachedOf(c: Caller): AttachedFile[] {
+  const held = attached.get(c.name);
+  return held && held.run === c.run ? held.files : [];
+}
+
+function filePathOf(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "file:" ? decodeURIComponent(parsed.pathname) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function attachFiles(c: Caller, m: PluginManifest): Promise<Body> {
+  if (!m.permissions.pageControl) return failure("refused", NEEDS_PERMISSION);
+  if (picking.has(c.name)) return failure("failed", "A file picker is already open.");
+  picking.add(c.name);
+  let urls: string[];
+  try {
+    urls = await pickFiles();
+  } catch (error) {
+    return failure("failed", clip(errorText(error), 300));
+  } finally {
+    picking.delete(c.name);
+  }
+  if (!acceptsRun(c.name, c.run)) return failure("refused", "The plugin stopped while you were choosing files.");
+  const held = attached.get(c.name);
+  const current = held && held.run === c.run ? held : { run: c.run, files: [], next: 1 };
+  for (const url of Array.isArray(urls) ? urls : []) {
+    const path = typeof url === "string" ? filePathOf(url) : null;
+    if (!path || current.files.some((f) => f.path === path)) continue;
+    if (current.files.length >= PAGE_LIMITS.attachedFiles) break;
+    current.files.push({ id: `f${current.next++}`, name: clip(path.split("/").pop() || path, PAGE_LIMITS.labelChars), path });
+  }
+  attached.set(c.name, current);
+  return { result: { files: listedFiles(current.files) } };
+}
+
+export function detachFiles(c: Caller): Body {
+  attached.delete(c.name);
+  return { result: { files: [] } };
 }
 
 const tabUrl = (session: Session) => useBrowser.getState().tabs[session.tabId]?.url ?? null;
@@ -307,6 +357,52 @@ async function typeInto(session: Session, ref: string, text: string, enter: bool
   return { ok: true, done: "typed and pressed Enter", verified, settled: await settle(session) };
 }
 
+function chosenFiles(session: Session, given: unknown): AttachedFile[] {
+  const held = attached.get(session.name);
+  const files = held && held.run === session.run ? held.files : [];
+  if (!Array.isArray(given) || !given.length || given.length > PAGE_LIMITS.attachedFiles || !given.every((id) => typeof id === "string")) throw new OpError("bad_request", "upload needs files: the ids of files the user attached, like [\"f1\"].");
+  return [...new Set(given as string[])].map((id) => {
+    const file = files.find((f) => f.id === id);
+    if (!file) throw new OpError("refused", `${clip(id, 20)} isn't a file the user attached. Only attached files can be uploaded; ask the user to attach it.`);
+    return file;
+  });
+}
+
+async function uploadInto(session: Session, ref: string, files: AttachedFile[]): Promise<Outcome> {
+  stillLive(session);
+  const opened = await controlDevToolsOpen(session.tabId, session.owner, "full");
+  const send = (method: string, params?: Record<string, unknown>) => controlDevToolsSend({ session: opened.session, owner: session.owner, method, ...(params ? { params } : {}) });
+  const chooser: { node?: number; multiple?: boolean } = {};
+  let chooserOpened = () => {};
+  const opening = new Promise<void>((resolve) => (chooserOpened = resolve));
+  const listening = onControlDevTools((event) => {
+    if (event.session !== opened.session || event.method !== "Page.fileChooserOpened") return;
+    const node = event.params?.backendNodeId;
+    if (typeof node === "number") Object.assign(chooser, { node, multiple: event.params?.mode === "selectMultiple" });
+    chooserOpened();
+  });
+  try {
+    await send("Page.enable");
+    await send("Page.setInterceptFileChooserDialog", { enabled: true });
+    stillLive(session);
+    const click = await controlClick(session.tabId, { owner: session.owner, ref });
+    if (!click.clicked) return unclicked(click);
+    await Promise.race([opening, pause(PAGE_LIMITS.chooserWaitMs)]);
+    stillLive(session);
+    if (chooser.node === undefined) return { ok: false, reason: "That click didn't open a file picker, so nothing was uploaded. Use the page's upload button or its choose-file field." };
+    const sent = chooser.multiple ? files : files.slice(0, 1);
+    await send("DOM.setFileInputFiles", { files: sent.map((f) => f.path), backendNodeId: chooser.node });
+    const names = sent.map((f) => f.name).join(", ");
+    const left = sent.length < files.length ? `; the field takes one file, so the others were left out` : "";
+    return { ok: true, done: `uploaded ${names}${left}`, settled: await settle(session) };
+  } finally {
+    listening.remove();
+    void send("Page.setInterceptFileChooserDialog", { enabled: false })
+      .catch(() => undefined)
+      .finally(() => void controlDevToolsClose(opened.session, session.owner).catch(() => undefined));
+  }
+}
+
 async function perform(session: Session, action: PageAction, params: Record<string, unknown>): Promise<Outcome> {
   switch (action) {
     case "click": {
@@ -349,6 +445,10 @@ async function perform(session: Session, action: PageAction, params: Record<stri
       if (!shownLiveOf(useBrowser.getState(), session.tabId).canGoBack) return { ok: false, reason: "There is no page to go back to." };
       const went = await goBackAsking(session.tabId, () => sessions.get(session.name) === session);
       return went ? { ok: true, done: "went back", settled: await settle(session) } : { ok: false, reason: "The tab stayed on its page." };
+    }
+    case "upload": {
+      const ref = knownRef(session, params.ref);
+      return uploadInto(session, ref, chosenFiles(session, params.files));
     }
     case "wait": {
       const [least, most] = PAGE_LIMITS.waitMs;

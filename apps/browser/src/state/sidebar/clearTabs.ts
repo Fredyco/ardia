@@ -1,8 +1,9 @@
 import { closeTab } from "../browser/actions";
 import { useBrowser } from "../browser/store";
 import { activeTabId, plural } from "../browser/model";
+import { pinnedGroupMembers } from "../browser/structure";
 import { showToast } from "../app/toasts";
-import { closeIntent } from "../tabs/tabs";
+import { closeIntent, openPages } from "../tabs/tabs";
 import { cleanedTabsFor } from "../pins/closedTabs";
 import { canUndoClear, clearedTabIds, type ClearedTabs } from "../pins/clearedTabs";
 import { live } from "../live/store";
@@ -27,8 +28,9 @@ function unloadPinnedPages(windowId: string, profileId: string, user: ByUser): n
   const shown = activeTabId(s, windowId, profileId);
   const pages = new Set<string>();
   let tabs = 0;
+  const inPinnedFolders = pinnedGroupMembers(s.groups);
   for (const t of Object.values(s.tabs)) {
-    if (!t.pin || t.profileId !== profileId || t.id === shown) continue;
+    if ((!t.pin && !inPinnedFolders.has(t.id)) || t.profileId !== profileId || t.id === shown || !openPages(s, t.id).length) continue;
     const intent = closeIntent(s, t.id);
     if (intent.kind !== "unload" || intent.ids.includes(shown ?? "")) continue;
     tabs++;

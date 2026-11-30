@@ -4,7 +4,7 @@ import { useTheme } from "../ui/theme";
 import { ContextMenuArea, Divider, drawnSymbol, sidebarLineHeight, space, Text, tintedImage, useHover } from "../ui";
 import { TAB_ROW } from "./tokens";
 import { HoverSlot } from "../ui/HoverSlot";
-import { closeAllTabs, unloadPinnedTabs } from "../../state/sidebar/clearTabs";
+import { clearAllTabs, unloadPinnedTabs } from "../../state/sidebar/clearTabs";
 import { tidy as tidyTabs } from "../../state/sidebar/tidyUi";
 import { openSidebarMenu } from "../../state/sidebar/menus";
 import { PINNED_FOLD_TITLES, togglePinnedFold } from "../../state/sidebar/pinnedFold";
@@ -85,8 +85,8 @@ export const ClearDivider = memo(function ClearDivider({ windowId, profileId, li
                 {clear ? (
                   <DividerButton
                     title="Clear"
-                    label="Clear unpinned tabs"
-                    onPress={() => closeAllTabs(windowId, { consent: consentToken() })}
+                    label="Clear: close the unpinned tabs and unload the pinned ones"
+                    onPress={() => clearAllTabs(windowId, profileId, { consent: consentToken() })}
                     icon={(color) => drawnSymbol({ name: "arrow.down", size: 9, weight: "semibold", color, style: CLEAR_ARROW })}
                   />
                 ) : null}

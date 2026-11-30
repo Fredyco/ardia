@@ -1092,10 +1092,27 @@
   {
    "id": "plugin-method:page.act",
    "source": "plugin",
-   "guard": "Only the session's tab; action from PAGE_ACTIONS; refs only from the latest snapshot of the same address and never a redacted one, with the focused field re-checked before and after typing; text at most 4000 characters through checkedInput; keys from PAGE_KEYS; navigate through pluginWebUrl (http(s), no credentials)",
+   "guard": "Only the session's tab; action from PAGE_ACTIONS; refs only from the latest snapshot of the same address and never a redacted one, with the focused field re-checked before and after typing; text at most 4000 characters through checkedInput; keys from PAGE_KEYS; navigate through pluginWebUrl (http(s), no credentials); upload sets only files the user attached, by id, into the file chooser the clicked ref opens",
    "checks": [
     "apps/browser/src/state/plugins/channelApi.ts#case \"page.act\"",
     "apps/browser/src/state/plugins/channelPage.ts#actOnPage"
+   ]
+  },
+  {
+   "id": "plugin-method:page.attach",
+   "source": "plugin",
+   "guard": "Needs pageControl; the user picks the files in the system open panel, one panel at a time; only file URLs kept, at most 20, bound to the plugin's run; the plugin sees ids and names, never paths",
+   "checks": [
+    "apps/browser/src/state/plugins/channelApi.ts#case \"page.attach\"",
+    "apps/browser/src/state/plugins/channelPage.ts#attachFiles"
+   ]
+  },
+  {
+   "id": "plugin-method:page.detach",
+   "source": "plugin",
+   "guard": "Clears only the caller's own attached files; no input",
+   "checks": [
+    "apps/browser/src/state/plugins/channelApi.ts#case \"page.detach\""
    ]
   },
   {

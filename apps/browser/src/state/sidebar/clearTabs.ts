@@ -22,22 +22,39 @@ export function closeAllTabs(windowId: string, user?: ByUser) {
   showClearUndo(cleared, "Clear", `Cleared ${plural(count, "Tab")}`, "arrow.down");
 }
 
-export function unloadPinnedTabs(windowId: string, profileId: string, user: ByUser) {
+function unloadPinnedPages(windowId: string, profileId: string, user: ByUser): number {
   const s = store();
   const shown = activeTabId(s, windowId, profileId);
   const pages = new Set<string>();
   let tabs = 0;
   for (const t of Object.values(s.tabs)) {
-    if (t.pin?.as !== "row" || t.profileId !== profileId || t.id === shown) continue;
+    if (!t.pin || t.profileId !== profileId || t.id === shown) continue;
     const intent = closeIntent(s, t.id);
     if (intent.kind !== "unload" || intent.ids.includes(shown ?? "")) continue;
     tabs++;
     for (const id of intent.ids) pages.add(id);
   }
-  if (!pages.size) return void showToast(windowId, "No pinned tabs to unload", undefined, { icon: "moon.zzz", key: "unloadPinned" });
+  if (!pages.size) return 0;
   const ids = [...pages];
   s.closeTabs(ids, userClose(ids, user, { keepTopApps: false }));
-  showToast(windowId, `Unloaded ${plural(tabs, "Pinned Tab")}`, undefined, { icon: "moon.zzz", key: "unloadPinned" });
+  return tabs;
+}
+
+const unloadedTitle = (tabs: number) => `Unloaded ${plural(tabs, "Pinned Tab")}`;
+
+export function unloadPinnedTabs(windowId: string, profileId: string, user: ByUser) {
+  const tabs = unloadPinnedPages(windowId, profileId, user);
+  showToast(windowId, tabs ? unloadedTitle(tabs) : "No pinned tabs to unload", undefined, { icon: "moon.zzz", key: "unloadPinned" });
+}
+
+export function clearAllTabs(windowId: string, profileId: string, user: ByUser) {
+  if (!clearedTabIds(store(), windowId).length) return unloadPinnedTabs(windowId, profileId, user);
+  const cleared = store().clearUnpinnedTabs(windowId, userClose(clearedTabIds(store(), windowId), user));
+  const count = (cleared?.entries.length ?? 0) + (cleared?.blankPanes?.length ?? 0);
+  if (cleared?.selectedTabId) noteClearClosedSelectedTab(user.consent);
+  const unloaded = unloadPinnedPages(windowId, profileId, user);
+  if (!cleared || !count) return void showToast(windowId, unloaded ? unloadedTitle(unloaded) : "Nothing to clear", undefined, { icon: "moon.zzz", key: "unloadPinned" });
+  showClearUndo(cleared, "Clear", `Cleared ${plural(count, "Tab")}${unloaded ? `, ${unloadedTitle(unloaded)}` : ""}`, "arrow.down");
 }
 
 export function closeDuplicateTabs(windowId: string, user?: ByUser) {

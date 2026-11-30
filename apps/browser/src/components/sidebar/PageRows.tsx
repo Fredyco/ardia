@@ -72,11 +72,11 @@ export function PageRows({ windowId, profileId, current, rows, lazy, offScreen, 
   const list = limit === undefined ? all : all.slice(0, limit);
   const pending = usePendingEntriesHeight(windowId, profileId, all, mountedRows, growing);
   const showClear = useSettings((s) => s.showClearButton);
-  const clearable = showClear && !offScreen && all.length > 0;
   const tidyTabs = useSettings((s) => s.tidyTabs);
   const tidy = useOffersTidyTabs(windowId, profileId, offScreen || !tidyTabs);
   const pinned = usePinnedSequence(windowId, profileId, offScreen);
   const pinnedSection = pinned.length > 0;
+  const clearable = showClear && !offScreen && (all.length > 0 || pinned.length > 0);
   const divided = clearable || tidy || pinnedSection;
   const collapsed = usePinnedCollapsed(profileId);
   const pinnedFold = useFold(collapsed);

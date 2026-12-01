@@ -25,7 +25,7 @@ export function linuxUpdaterFor(host: ArdiaHost): LinuxUpdater {
   const browserWindow = !isLinuxUtility(windowId);
   const offerLink = (url: string) =>
     void confirm({
-      title: "Ardia couldn't open the release page",
+      title: "Ard couldn't open the release page",
       message: `No browser window is open to show it in. Open a window and go to ${url}, or copy the link.`,
       confirmTitle: "Copy Link",
       cancelTitle: "OK",
@@ -49,31 +49,31 @@ export function linuxUpdaterFor(host: ArdiaHost): LinuxUpdater {
     refresh: refreshDocument,
     ask: (release, current, failed) =>
       confirm({
-        title: `Ardia ${release.version} is available`,
+        title: `Ard ${release.version} is available`,
         message: failed
-          ? `You have Ardia ${current}. Ardia couldn't install the update itself: download the new package from its release page.`
-          : `You have Ardia ${current}. Ardia on Linux doesn't update itself: download the new package from its release page.`,
+          ? `You have Ard ${current}. Ard couldn't install the update itself: download the new package from its release page.`
+          : `You have Ard ${current}. Ard on Linux doesn't update itself: download the new package from its release page.`,
         confirmTitle: "Open Release Page",
         cancelTitle: "Later",
         windowId,
       }).then((answer) => answer.confirmed, () => false),
     tell: async (title, message) => toast(windowId, title, message, { icon: UPDATE_ICON }),
     offer: (release, failed) =>
-      toast(windowId, `Ardia ${release.version} is available`, failed ? "Ardia couldn't install it. Download it from its release page." : "Download it from its release page.", {
+      toast(windowId, `Ard ${release.version} is available`, failed ? "Ard couldn't install it. Download it from its release page." : "Download it from its release page.", {
         icon: UPDATE_ICON,
         sticky: true,
         action: { title: "View", run: () => void (open(release.url) && noteUpdatePageOpened()) },
         secondary: { title: "Later", run: noteUpdateNoticeDismissed },
       }),
     offerInstall: (release, install) =>
-      toast(windowId, `Ardia ${release.version} is available`, "Update now and restart when you're ready.", {
+      toast(windowId, `Ard ${release.version} is available`, "Update now and restart when you're ready.", {
         icon: UPDATE_ICON,
         sticky: true,
         action: { title: "Update", run: install },
         secondary: { title: "Later", run: noteUpdateNoticeDismissed },
       }),
     ready: (version, restart) =>
-      toast(windowId, `Ardia ${version} is ready`, "Restart to finish updating.", {
+      toast(windowId, `Ard ${version} is ready`, "Restart to finish updating.", {
         icon: UPDATE_ICON,
         sticky: true,
         action: { title: "Restart", run: restart },
@@ -84,7 +84,7 @@ export function linuxUpdaterFor(host: ArdiaHost): LinuxUpdater {
       if (!asked) {
         toast(
           windowId,
-          `Ardia ${release.version} is available`,
+          `Ard ${release.version} is available`,
           flatpak ? "Install the new .flatpak from its release page." : `Update it with your package manager, like ${AUR_UPDATE_COMMAND}, or install the new .rpm from its release page.`,
           {
             icon: UPDATE_ICON,
@@ -97,10 +97,10 @@ export function linuxUpdaterFor(host: ArdiaHost): LinuxUpdater {
       }
       const consent = consentToken();
       const answer = await confirm({
-        title: `Ardia ${release.version} is available`,
+        title: `Ard ${release.version} is available`,
         message: flatpak
-          ? `You have Ardia ${current}. This Flatpak was installed from a .flatpak file, which flatpak update can't update: install the new .flatpak from its release page.`
-          : `You have Ardia ${current}. Your package manager installed Ardia, so update it there: for the AUR package, run ${AUR_UPDATE_COMMAND} or use your AUR helper; for the .rpm, install the new one from its release page with dnf or zypper.`,
+          ? `You have Ard ${current}. This Flatpak was installed from a .flatpak file, which flatpak update can't update: install the new .flatpak from its release page.`
+          : `You have Ard ${current}. Your package manager installed Ard, so update it there: for the AUR package, run ${AUR_UPDATE_COMMAND} or use your AUR helper; for the .rpm, install the new one from its release page with dnf or zypper.`,
         confirmTitle: "Open Release Page",
         cancelTitle: "Later",
         windowId,

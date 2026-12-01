@@ -4,7 +4,7 @@ type CredentialKind = "passwords" | "autofill";
 type KeyStoreState = "ok" | "notFound" | "locked" | "unavailable" | undefined;
 
 export const unprotectedNotice = (kind: CredentialKind): string =>
-  `Your Keychain didn't give Chromium its encryption key, so ${kind === "passwords" ? "new passwords" : "new card numbers"} are only obfuscated with a built-in key instead of encrypted. Unlock your Keychain and restart Ardia.`;
+  `Your Keychain didn't give Chromium its encryption key, so ${kind === "passwords" ? "new passwords" : "new card numbers"} are only obfuscated with a built-in key instead of encrypted. Unlock your Keychain and restart Ard.`;
 
 export const SYNC_KEY_NOT_SAVED = "Couldn’t save the sync key in your Keychain.";
 

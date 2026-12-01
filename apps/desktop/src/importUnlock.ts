@@ -3,7 +3,7 @@ import { UNLOCK_WORDS } from "@platform/importWording";
 
 type LinuxProfile = BrowserSource["profiles"][number] & { needsPrimaryPassword?: boolean; cardsNeedKeyring?: boolean };
 
-const APP_NAME = "Ardia";
+const APP_NAME = "Ard";
 const FIREFOX_CARD_KEY = "Firefox Encrypted Storage";
 
 const chosen = (source: BrowserSource, selected: readonly string[]) =>

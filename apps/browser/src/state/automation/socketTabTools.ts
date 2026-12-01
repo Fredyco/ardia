@@ -27,11 +27,11 @@ const REFUSAL_CODES: Record<string, ErrorCode> = {
   no_page: "failed",
 };
 
-const MISSING = "This Ardia's engine can't do that yet; update Ardia.";
+const MISSING = "This Ard's engine can't do that yet; update Ard.";
 
 function refused(reply: TabEngineRefusal): OpError {
   const code = REFUSAL_CODES[reply.code] ?? "failed";
-  return new OpError(code, typeof reply.reason === "string" ? reply.reason.slice(0, 200) : "Ardia couldn't do that.");
+  return new OpError(code, typeof reply.reason === "string" ? reply.reason.slice(0, 200) : "Ard couldn't do that.");
 }
 
 type Served<T> = { reply: T | TabEngineRefusal } | { missing: string };
@@ -140,14 +140,14 @@ const TAB_TOOLS: MethodSpec[] = [
     name: "tabs.input",
     mutates: true,
     description:
-      "Real input to a tab's page, as the renderer gets it from the mouse and keyboard, so the page sees event.isTrusted true. It works on a tab in the background or off-screen without showing it, focusing its window or taking focus from another app, and attaches no debugger. x and y are CSS pixels from the page viewport's top left and must fall inside it; key takes a key value (a character, Enter, Tab, Backspace, Escape, ArrowLeft…) and code a key code (KeyA, Digit1…); text is inserted where the page's caret is, as typing or pasting does. Keys never reach Ardia's own shortcuts. acked says the renderer answered the last event within 2 s; text, which has no event to answer, says sent instead",
+      "Real input to a tab's page, as the renderer gets it from the mouse and keyboard, so the page sees event.isTrusted true. It works on a tab in the background or off-screen without showing it, focusing its window or taking focus from another app, and attaches no debugger. x and y are CSS pixels from the page viewport's top left and must fall inside it; key takes a key value (a character, Enter, Tab, Backspace, Escape, ArrowLeft…) and code a key code (KeyA, Digit1…); text is inserted where the page's caret is, as typing or pasting does. Keys never reach Ard's own shortcuts. acked says the renderer answered the last event within 2 s; text, which has no event to answer, says sent instead",
     params: obj(
       {
         tab: TAB,
         action: oneOf(INPUT_ACTIONS, "click, dblclick, move, down, up, wheel, key or text"),
         x: NUMBER("CSS pixels from the viewport's left (pointer actions)", 0, MAX_COORDINATE),
         y: NUMBER("CSS pixels from the viewport's top (pointer actions)", 0, MAX_COORDINATE),
-        button: oneOf(INPUT_BUTTONS, "left (default) or middle; right clicks and control-clicks are refused, as they open Ardia's own menu"),
+        button: oneOf(INPUT_BUTTONS, "left (default) or middle; right clicks and control-clicks are refused, as they open Ard's own menu"),
         clickCount: int("1, 2 or 3, for down and up only; click and dblclick set their own", 1, 3),
         modifiers: { type: "array", items: { type: "string", enum: [...INPUT_MODIFIERS] }, maxItems: INPUT_MODIFIERS.length, description: "Keys held: shift, control, alt, meta" },
         deltaX: NUMBER("Wheel: CSS pixels to scroll right (negative scrolls left)", -MAX_WHEEL_DELTA, MAX_WHEEL_DELTA),

@@ -27,7 +27,7 @@ const keepTrackedFor = (t: Tracked) => (t.kind === "upload" ? UPLOAD_COPIES_MS :
 
 const armsFilePanels = () => PLATFORM_FEATURES.silentFilePanels && nativeArmsFilePanels();
 
-export const UNSUPPORTED = "Answering file panels for the ardia command needs Ardia on macOS for now.";
+export const UNSUPPORTED = "Answering file panels for the ardia command needs Ard on macOS for now.";
 
 export type DownloadProgress = { downloadId: string; state: "downloading" | "finished" | "failed" | "cancelled"; path: string | null; bytes: number; reason?: string; sourceLeft?: true; sourceLeftAt?: string };
 
@@ -78,10 +78,10 @@ const REASONS: Record<string, string> = {
   folderUpload: "is a folder; only files can be armed for upload",
   stagingFailed: "couldn't be copied for the page to read",
   symlink: "is a symbolic link; name the file itself",
-  exists: "already exists; Ardia won't replace a file",
+  exists: "already exists; Ard won't replace a file",
   folderMissing: "is in a folder that doesn't exist",
   notAFolder: "is inside something that isn't a folder",
-  folderNotWritable: "is in a folder Ardia can't write to",
+  folderNotWritable: "is in a folder Ard can't write to",
   badName: "has a name a file can't take",
 };
 
@@ -94,7 +94,7 @@ function armRefusal(reason: string, path?: string, arm?: string): OpError {
   if (reason === "windowBusy") return new OpError("refused", `Upload arm ${arm ?? "another arm"} already waits in this tab's window, and a file chooser names only its window; clear it with files.disarm first.`);
   const why = REASONS[reason];
   if (why) return new OpError("bad_request", `${path ? path.slice(0, 200) : "The path"} ${why}.`);
-  return new OpError("failed", `Ardia couldn't arm that (${reason.slice(0, 40)}).`);
+  return new OpError("failed", `Ard couldn't arm that (${reason.slice(0, 40)}).`);
 }
 
 function sweepTracked(now = Date.now()) {
@@ -264,7 +264,7 @@ export async function armFiles(request: ArmRequest, call: SocketCall) {
   }
   if (request.tab !== null && !useBrowser.getState().tabs[request.tab]) {
     disarmFilePanels([id], true);
-    throw new OpError("no_window", "The tab closed while Ardia armed it, so nothing is armed.");
+    throw new OpError("no_window", "The tab closed while Ard armed it, so nothing is armed.");
   }
   tracked.set(id, {
     id,

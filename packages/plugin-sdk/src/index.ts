@@ -66,7 +66,7 @@ let shared: HostRuntime | null = null;
 function bridge(): Transport {
   const found = (globalThis as { __ardiaBridge?: Transport }).__ardiaBridge;
   if (!found || typeof found.send !== "function" || typeof found.onLine !== "function") {
-    throw new Error("There's no __ardiaBridge; plugins built with @ardia/plugin-sdk run inside Ardia's plugin host.");
+    throw new Error("There's no __ardiaBridge; plugins built with @ardia/plugin-sdk run inside Ard's plugin host.");
   }
   return found;
 }

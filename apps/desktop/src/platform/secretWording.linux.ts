@@ -2,7 +2,7 @@ type CredentialKind = "passwords" | "autofill";
 type KeyStoreState = "ok" | "notFound" | "locked" | "unavailable" | undefined;
 
 export const unprotectedNotice = (kind: CredentialKind): string =>
-  `Your keyring didn't answer, so Chromium only obfuscates ${kind === "passwords" ? "new passwords" : "new card numbers"} with its built-in key instead of encrypting them. Unlock or start your keyring (Secret Service or KWallet) and restart Ardia.`;
+  `Your keyring didn't answer, so Chromium only obfuscates ${kind === "passwords" ? "new passwords" : "new card numbers"} with its built-in key instead of encrypting them. Unlock or start your keyring (Secret Service or KWallet) and restart Ard.`;
 
 export const SYNC_KEY_NOT_SAVED = "Couldn’t save the sync key in your keyring.";
 
@@ -18,7 +18,7 @@ export function syncKeyStoreMessage(store: string | undefined, state: KeyStoreSt
   if (state === "unavailable")
     return saving
       ? "Couldn’t save the sync key: no keyring is running. Start a Secret Service keyring, like GNOME Keyring or KWallet, and try again."
-      : "No keyring is running, so Ardia can’t read this device’s sync key. Start a Secret Service keyring, like GNOME Keyring or KWallet, or enter your recovery phrase.";
+      : "No keyring is running, so Ard can’t read this device’s sync key. Start a Secret Service keyring, like GNOME Keyring or KWallet, or enter your recovery phrase.";
   if (state === "locked")
     return saving
       ? "Couldn’t save the sync key: your keyring is locked. Unlock it and try again."

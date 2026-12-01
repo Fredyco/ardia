@@ -71,7 +71,7 @@ export const DEVTOOLS_INSPECT_METHODS: MethodSpec[] = [
   {
     name: "devtools.stackTrace",
     mutates: false,
-    description: `Resolve an error's stack through source maps, keeping its whole Error.cause chain. error is {name, message, stack, cause}, a list of those (what Runtime.callFunctionOn on the error with devtools.causeChainFunction returns), or {exceptionDetails}. Maps come only from what you pass: sourceMaps (a map, its JSON, or a data: URL) or scripts (a script's text, whose inline data: map is read). Ardia fetches nothing`,
+    description: `Resolve an error's stack through source maps, keeping its whole Error.cause chain. error is {name, message, stack, cause}, a list of those (what Runtime.callFunctionOn on the error with devtools.causeChainFunction returns), or {exceptionDetails}. Maps come only from what you pass: sourceMaps (a map, its JSON, or a data: URL) or scripts (a script's text, whose inline data: map is read). Ard fetches nothing`,
     params: obj(
       {
         error: { type: ["object", "array"], description: "The error, its cause chain, or {exceptionDetails, causes}" },

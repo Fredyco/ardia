@@ -253,11 +253,11 @@ public static class ArdiaLauncherIdentity {
 "@
 
 $wanted = [ordered]@{
-  CompanyName = "Ardia"
-  CompanyShortName = "Ardia"
-  FileDescription = "Ardia"
-  ProductName = "Ardia"
-  ProductShortName = "Ardia"
+  CompanyName = "Ard"
+  CompanyShortName = "Ard"
+  FileDescription = "Ard"
+  ProductName = "Ard"
+  ProductShortName = "Ard"
   InternalName = "Ardia"
   OriginalFilename = "Ardia.exe"
   LegalCopyright = "Ardia, built on Chromium. Copyright The Chromium Authors and Ardia's contributors."

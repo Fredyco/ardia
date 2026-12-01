@@ -95,7 +95,7 @@ export function checkedInput(params: Record<string, unknown>): Omit<TabInputArgs
   }
   if (kind === "key") {
     if (!isKeyName(params.key)) throw bad("key must be one character or a key name such as Enter, Tab, Backspace or ArrowLeft.");
-    if (params.key === "ContextMenu" || params.code === "ContextMenu" || (params.key === "F10" && modifiers?.includes("shift"))) throw bad("The context menu key opens Ardia's own menu, so tabs.input doesn't send it.");
+    if (params.key === "ContextMenu" || params.code === "ContextMenu" || (params.key === "F10" && modifiers?.includes("shift"))) throw bad("The context menu key opens Ard's own menu, so tabs.input doesn't send it.");
     const code = params.code;
     if (code !== undefined && (typeof code !== "string" || !CODE_NAME.test(code))) throw bad("code must be a key code such as KeyA, Digit1 or Enter.");
     return { action: kind, key: params.key, ...(code === undefined ? {} : { code: code as string }), ...withModifiers };
@@ -110,9 +110,9 @@ export function checkedInput(params: Record<string, unknown>): Omit<TabInputArgs
     return { action: kind, x, y, deltaX, deltaY, ...withModifiers };
   }
   if (kind === "move") return { action: kind, x, y, ...withModifiers };
-  if (modifiers?.includes("control")) throw bad("A control-click opens Ardia's own menu, so tabs.input doesn't send one.");
+  if (modifiers?.includes("control")) throw bad("A control-click opens Ard's own menu, so tabs.input doesn't send one.");
   const button = params.button;
-  if (button === "right") throw bad("A right click opens Ardia's own menu, so tabs.input doesn't send one.");
+  if (button === "right") throw bad("A right click opens Ard's own menu, so tabs.input doesn't send one.");
   if (button !== undefined && (typeof button !== "string" || !(INPUT_BUTTONS as readonly string[]).includes(button))) throw bad("button must be left or middle.");
   const clickCount = params.clickCount;
   if (clickCount !== undefined && (typeof clickCount !== "number" || !Number.isInteger(clickCount) || clickCount < 1 || clickCount > 3)) throw bad("clickCount must be 1, 2 or 3.");

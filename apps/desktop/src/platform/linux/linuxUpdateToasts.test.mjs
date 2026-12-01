@@ -82,7 +82,7 @@ for (const kind of [undefined, "managed"]) {
     assert.equal(useToasts.getState().toasts.main, undefined, "relaunch does not offer the same version");
     next.state.version = "0.2.47";
     await next.updater.check(false);
-    assert.equal(useToasts.getState().toasts.main.title, "Ardia 0.2.47 is available");
+    assert.equal(useToasts.getState().toasts.main.title, "Ard 0.2.47 is available");
   });
 }
 
@@ -187,7 +187,7 @@ test("a restart notice dismissed in one window does not come back in the window 
   const watcher = harness({ kind: "deb", phase: "ready", claimed });
   const asking = harness({ kind: "deb", phase: "ready", windowId: "other", claimed, docs: watcher.docs, fresh: false });
   await asking.updater.check(true);
-  assert.equal(useToasts.getState().toasts.other.title, "Ardia 0.2.46 is ready");
+  assert.equal(useToasts.getState().toasts.other.title, "Ard 0.2.46 is ready");
   useToasts.getState().toasts.other.secondary.run();
   useToasts.setState((s) => ({ toasts: { ...s.toasts, other: null } }));
   await watcher.updater.watch();
@@ -219,7 +219,7 @@ test("a restart notice dismissed in one window while the host could not claim it
   const watcher = harness({ kind: "deb", phase: "ready", claimed });
   const asking = harness({ kind: "deb", phase: "ready", windowId: "other", claimed, docs: watcher.docs, fresh: false, claimFailures: 1 });
   await asking.updater.check(true);
-  assert.equal(useToasts.getState().toasts.other.title, "Ardia 0.2.46 is ready");
+  assert.equal(useToasts.getState().toasts.other.title, "Ard 0.2.46 is ready");
   useToasts.getState().toasts.other.secondary.run();
   useToasts.setState((s) => ({ toasts: { ...s.toasts, other: null } }));
   await watcher.updater.watch();
@@ -238,6 +238,6 @@ test("Check Now in Settings, which shows no toasts, leaves the restart notice to
   assert.equal(useToasts.getState().toasts.settings, undefined);
   await watcher.updater.watch();
   await watcher.updater.watch();
-  assert.equal(useToasts.getState().toasts.main.title, "Ardia 0.2.46 is ready");
+  assert.equal(useToasts.getState().toasts.main.title, "Ard 0.2.46 is ready");
   assert.equal(takeUpdateCounts().update_downloads_finished, 1);
 });

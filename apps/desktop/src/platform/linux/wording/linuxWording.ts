@@ -26,7 +26,7 @@ export const LINUX_WORDING: readonly Wording[] = [
     replacements: [
       [
         `        {system && system.dockAvailable && !system.inDock ? (
-          <OptionCard control="check" icon="dock.rectangle" title="Add Ardia to Dock" subtitle="Quick access whenever you need it" selected={dock} onPress={() => setExtras({ dock: !dock })} />
+          <OptionCard control="check" icon="dock.rectangle" title="Add Ard to Dock" subtitle="Quick access whenever you need it" selected={dock} onPress={() => setExtras({ dock: !dock })} />
         ) : null}
 `,
         "",
@@ -50,7 +50,7 @@ export const LINUX_WORDING: readonly Wording[] = [
       ["how many tab changes this Mac sent,", "how many tab changes this computer sent,"],
       ["; on macOS, from Chromium pages while sharing is on, how many video and audio elements failed to play and why (aborted, network, decoding, unsupported source or other), how many video frames were shown and dropped, how many scrolls there were and how many frames they drew in how many milliseconds, each grouped by whether the display runs at 60 Hz or faster and whether Low Power Mode was on, never which page;", ","],
       ["; on macOS, how many update downloads started, finished or failed and why (like a network error or a full disk), how many updates began installing, and how many couldn't be unpacked, failed their signature check or didn't install", ""],
-      ["      \"At launch on macOS while sharing is on: how many of the password managers Ardia connects to (1Password, Bitwarden, KeePassXC, Proton Pass and Apple's Passwords) have a helper Ardia could register so their browser extension can reach the app, how many Ardia has registered, how many were set up some other way and left alone, how many have no helper registered, and how many of those apps are installed but have no helper Ardia can use. Counts only, never which apps\",\n", ""],
+      ["      \"At launch on macOS while sharing is on: how many of the password managers Ard connects to (1Password, Bitwarden, KeePassXC, Proton Pass and Apple's Passwords) have a helper Ard could register so their browser extension can reach the app, how many Ard has registered, how many were set up some other way and left alone, how many have no helper registered, and how many of those apps are installed but have no helper Ard can use. Counts only, never which apps\",\n", ""],
       ["while the Mac reported its memory running low or critically low,", "while the system reported its memory running low or critically low,"],
       ["Sent to ardia.dev with a random ID made on this Mac, and kept", "Sent to ardia.dev with a random ID made on this computer, and kept"],
       [`keptOnThisMac: "Kept on this Mac"`, `keptOnThisMac: "Kept on this computer"`],
@@ -62,21 +62,21 @@ export const LINUX_WORDING: readonly Wording[] = [
       ["turned Minimalism mode on and off on this Mac, from Settings, the View menu or ⌃⌘M,", "turned Minimalism mode on and off on this computer, from Settings, the View menu or Ctrl+Super+M,"],
       ["whether macOS Increase Contrast is on", "whether the desktop's high contrast setting is on"],
       [
-        "whether macOS returned an error, whether Ardia or the app that opened it was asked, whether System Settings opened, and how long it took.",
+        "whether macOS returned an error, whether Ard or the app that opened it was asked, whether System Settings opened, and how long it took.",
         "whether Evolution Data Server returned an error, and how long it took.",
       ],
       ["app version, update channel, macOS version, chip,", "app version, update channel, operating system version, chip,"],
       [
-        `dailyCountShort: "Either way, Ardia sends one anonymous “opened today” count a day, with its version and macOS version and no persistent ID."`,
-        `dailyCountShort: "Either way, Ardia sends one anonymous “opened today” count a day, with its version and operating system version and no persistent ID."`,
+        `dailyCountShort: "Either way, Ard sends one anonymous “opened today” count a day, with its version and macOS version and no persistent ID."`,
+        `dailyCountShort: "Either way, Ard sends one anonymous “opened today” count a day, with its version and operating system version and no persistent ID."`,
       ],
       [
-        "change it any time in Settings › Privacy & Security. Either way, Ardia sends one anonymous “opened today” count a day, with its version and macOS version and no persistent ID.",
-        "change it any time in Settings › Privacy & Security. Either way, Ardia sends one anonymous “opened today” count a day, with its version and operating system version and no persistent ID.",
+        "change it any time in Settings › Privacy & Security. Either way, Ard sends one anonymous “opened today” count a day, with its version and macOS version and no persistent ID.",
+        "change it any time in Settings › Privacy & Security. Either way, Ard sends one anonymous “opened today” count a day, with its version and operating system version and no persistent ID.",
       ],
       [
         "After a crash: the exception type and name (never its message), and the function names where it was thrown and on the crashing thread, from this app's crash report",
-        "After a crash: the signal and its code, and for each step on the crashing thread the file it ran in (like chrome or libc.so.6) and the position inside that file, with the build IDs of Ardia's own files, read from the crash dump Chromium's crash handler keeps on this computer. Never the dump itself, which can hold page content",
+        "After a crash: the signal and its code, and for each step on the crashing thread the file it ran in (like chrome or libc.so.6) and the position inside that file, with the build IDs of Ard's own files, read from the crash dump Chromium's crash handler keeps on this computer. Never the dump itself, which can hold page content",
       ],
       [
         "plus the version that crashed, how long the process had run, the total size of its writable memory regions, and how the system ended it (its termination reason, like a signal or a code-signing kill)",
@@ -85,8 +85,8 @@ export const LINUX_WORDING: readonly Wording[] = [
       ["A random install ID, made on this Mac once", "A random install ID, made on this computer once"],
       ["App version and build, macOS version, chip", "App version and build, operating system version, chip"],
       [
-        "Every 10 minutes Ardia notes on this Mac its tab, window and profile counts, its memory use, rough free disk space, the Mac's memory pressure, how long it has been open, and which of Ardia's own pages (like Settings or History) the tab in front was on, never a website's address. Ardia also takes that note when you open or leave one of those pages, and keeps the last 3 of those pages with how many minutes ago you were on each. That note is sent only with a crash report, or at the next launch after Ardia didn't quit cleanly, with whether the Mac restarted since.",
-        "Every 10 minutes Ardia notes on this computer its tab, window and profile counts, its memory use, rough free disk space, the system's memory pressure, how long it has been open, and which of Ardia's own pages (like Settings or History) the tab in front was on, never a website's address. Ardia also takes that note when you open or leave one of those pages, and keeps the last 3 of those pages with how many minutes ago you were on each. That note is sent only with a crash report, or at the next launch after Ardia didn't quit cleanly, with whether the computer restarted since.",
+        "Every 10 minutes Ard notes on this Mac its tab, window and profile counts, its memory use, rough free disk space, the Mac's memory pressure, how long it has been open, and which of Ard's own pages (like Settings or History) the tab in front was on, never a website's address. Ard also takes that note when you open or leave one of those pages, and keeps the last 3 of those pages with how many minutes ago you were on each. That note is sent only with a crash report, or at the next launch after Ard didn't quit cleanly, with whether the Mac restarted since.",
+        "Every 10 minutes Ard notes on this computer its tab, window and profile counts, its memory use, rough free disk space, the system's memory pressure, how long it has been open, and which of Ard's own pages (like Settings or History) the tab in front was on, never a website's address. Ard also takes that note when you open or leave one of those pages, and keeps the last 3 of those pages with how many minutes ago you were on each. That note is sent only with a crash report, or at the next launch after Ard didn't quit cleanly, with whether the computer restarted since.",
       ],
       [
         "how much memory the Mac has, how many displays and their scale, and whether the Mac decodes",
@@ -97,12 +97,12 @@ export const LINUX_WORDING: readonly Wording[] = [
       ["a link no app on this Mac opens", "a link no app on this computer opens"],
       ["Its version, whether it's a release or test build, and this Mac's install ID", "Its version, whether it's a release or test build, and this computer's install ID"],
       ["Leaves this Mac only as the events above", "Leaves this computer only as the events above"],
-      ["whether macOS and Ardia agree that Ardia is the app in front", "whether the system and Ardia agree that Ardia is the app in front"],
+      ["whether macOS and Ard agree that Ard is the app in front", "whether the system and Ard agree that Ard is the app in front"],
       ["window was still on a screen, either though macOS reported it covered", "window was still on a screen, either though the system reported it covered"],
       ["one the ardia command or a debugger started and left behind, or one macOS refused to start.", "one the ardia command or a debugger started and left behind, or one the system refused to start."],
       [
-        "whether macOS gave Ardia location access, you said no in macOS's prompt, it was already off in System Settings, or the check failed, one event each time.",
-        "whether the desktop's location service (GeoClue) let Ardia ask for the location, refused it, or the check failed, one event each time.",
+        "whether macOS gave Ard location access, you said no in macOS's prompt, it was already off in System Settings, or the check failed, one event each time.",
+        "whether the desktop's location service (GeoClue) let Ard ask for the location, refused it, or the check failed, one event each time.",
       ],
       ["and the copy kept on this Mac is deleted.", "and the copy kept on this computer is deleted."],
       [`title: "Kept on this Mac"`, `title: "Kept on this computer"`],
@@ -122,7 +122,7 @@ export const LINUX_WORDING: readonly Wording[] = [
       ["Bringing your last window back from the Dock or at launch", "Bringing your last window back from the taskbar or at launch"],
       ["How many times ⌘Y asked for the History", "How many times Ctrl+Y asked for the History"],
       [
-        "summed up once an hour, and when Ardia can't post one or the system refuses it: how long its title and message were, whether it asked for an icon and whether Ardia passed an icon to the notification handler, what happened to the icon (one of a few fixed outcomes, such as it failed to download, was too large to attach or the system refused it, with the system's error code for that; sent only with a failed post, so an icon dropped for its size from a notification that did show isn't counted), that it came through Ardia's notification page script, whether posting failed in Ardia itself and the kind of error it was, and the error code the system gave with which of a few known system error families it came from. Never the notification's text or which site",
+        "summed up once an hour, and when Ard can't post one or the system refuses it: how long its title and message were, whether it asked for an icon and whether Ard passed an icon to the notification handler, what happened to the icon (one of a few fixed outcomes, such as it failed to download, was too large to attach or the system refused it, with the system's error code for that; sent only with a failed post, so an icon dropped for its size from a notification that did show isn't counted), that it came through Ard's notification page script, whether posting failed in Ard itself and the kind of error it was, and the error code the system gave with which of a few known system error families it came from. Never the notification's text or which site",
         "summed up once an hour. Never the notification's text or which site",
       ],
     ],
@@ -158,8 +158,8 @@ export const LINUX_WORDING: readonly Wording[] = [
         "`The system keyring didn't allow access to ${source.name}'s Safe Storage key. Try again, or skip the encrypted data.`",
       ],
       [
-        "`${NOT_BROUGHT} macOS didn't allow Ardia to ask Dia for them. Allow it in System Settings › Privacy & Security › Automation, then import again.`",
-        "`${NOT_BROUGHT} Ardia wasn't allowed to ask Dia for them.`",
+        "`${NOT_BROUGHT} macOS didn't allow Ard to ask Dia for them. Allow it in System Settings › Privacy & Security › Automation, then import again.`",
+        "`${NOT_BROUGHT} Ard wasn't allowed to ask Dia for them.`",
       ],
       [
         "\"Dia's Favorites weren't imported: they're in its sidebar file, which needs the keychain access you skipped.\"",

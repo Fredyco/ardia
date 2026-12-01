@@ -44,7 +44,7 @@ test("passwords.list and passwords.remove refuse, naming the plugin, when a plug
 
   const listed = await call("passwords.list", {});
   assert.equal(listed.error?.code, "password_manager_plugin");
-  assert.equal(listed.error.message, `This profile's passwords are kept by ${title}; Ardia's own password store isn't used.`);
+  assert.equal(listed.error.message, `This profile's passwords are kept by ${title}; Ard's own password store isn't used.`);
   const removed = await call("passwords.remove", { origin: "https://a.example", username: "me" });
   assert.equal(removed.error?.code, "password_manager_plugin");
   assert.equal(takeCliCounts().cli_socket_password_manager_refusals, 2);

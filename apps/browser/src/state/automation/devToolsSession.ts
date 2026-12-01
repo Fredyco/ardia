@@ -53,7 +53,7 @@ function within<T>(work: Promise<T>, ms: number, fallback: T): Promise<T> {
   return Promise.race([work.catch(() => fallback), deadline]).finally(() => clearTimeout(timer));
 }
 
-export const UNAVAILABLE = "This Ardia can't open a DevTools inspection session on a tab yet.";
+export const UNAVAILABLE = "This Ard can't open a DevTools inspection session on a tab yet.";
 export const SESSION_ENDED = "The inspection session ended before it finished.";
 
 let opener: TransportOpener | null = null;

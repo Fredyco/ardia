@@ -256,7 +256,7 @@ export function windowsUpdater(deps: WindowsUpdateDeps) {
     const after = await engineStatus();
     if (after?.phase === "failed" && after.run === status.run && (await claim(after.run))?.phase === "failed") noteUpdateInstallFailed(after.reason ?? "install", consent);
     console.info(`[ardia windows] the installer didn't start: ${after?.reason ?? "unknown"}`);
-    await deps.tell("Ardia couldn't install the update", `The installer didn't start. Try again, or download the newest build from ${WINDOWS_RELEASE_PAGE}.`);
+    await deps.tell("Ard couldn't install the update", `The installer didn't start. Try again, or download the newest build from ${WINDOWS_RELEASE_PAGE}.`);
   }
   const restartToUpdate = () => void restart(consentToken());
 
@@ -278,7 +278,7 @@ export function windowsUpdater(deps: WindowsUpdateDeps) {
 
   async function fallBack(update: WindowsUpdate, from: StartedFrom) {
     if (from === "asked") {
-      deps.pointToRelease("Ardia couldn't install the update", `Ardia couldn't download ${named(update)} by itself. Download the installer from its release page instead.`);
+      deps.pointToRelease("Ard couldn't install the update", `Ard couldn't download ${named(update)} by itself. Download the installer from its release page instead.`);
       return;
     }
     if ((await preferences()).failed === update.build) return;
@@ -326,10 +326,10 @@ export function windowsUpdater(deps: WindowsUpdateDeps) {
       console.info(`[ardia windows] the engine declined ${named(update)}: it is ${started.phase}${started.offer ? ` with ${named(started.offer)}` : ""}`);
       if (started.phase === "checking") {
         if ((await preferences()).notified === update.build) await remember({ notified: null }).catch(() => {});
-        await deps.tell("Ardia is checking for updates", "Try Update again once the check finishes.");
+        await deps.tell("Ard is checking for updates", "Try Update again once the check finishes.");
         return;
       }
-      if (from === "asked" && (started.phase === "downloading" || started.phase === "ready")) await deps.tell("Ardia is already updating", "It tells you when the update is ready to install.");
+      if (from === "asked" && (started.phase === "downloading" || started.phase === "ready")) await deps.tell("Ard is already updating", "It tells you when the update is ready to install.");
       return;
     }
     if (!started || !joins) {
@@ -349,8 +349,8 @@ export function windowsUpdater(deps: WindowsUpdateDeps) {
     if (!installs(status)) {
       if (!asked) return;
       deps.pointToRelease(
-        `Ardia ${update.version} is available`,
-        `${named(update)} is available. You have ${named(current)}. This copy of Ardia isn't installed, so it doesn't update itself: download the installer from its release page.`,
+        `Ard ${update.version} is available`,
+        `${named(update)} is available. You have ${named(current)}. This copy of Ard isn't installed, so it doesn't update itself: download the installer from its release page.`,
       );
       return;
     }
@@ -367,7 +367,7 @@ export function windowsUpdater(deps: WindowsUpdateDeps) {
   async function check(asked: boolean, taken?: ConsentToken | null): Promise<void> {
     const consent = taken === undefined ? consentToken() : taken;
     if (checking) {
-      if (asked) await deps.tell("Ardia is already checking for updates", "Try again in a moment.");
+      if (asked) await deps.tell("Ard is already checking for updates", "Try again in a moment.");
       return;
     }
     checking = true;
@@ -376,13 +376,13 @@ export function windowsUpdater(deps: WindowsUpdateDeps) {
       windowsUpdateCounts.note(reason, startedEpoch);
       noteUpdateCheck(asked, "failed", consent);
       console.info(`[ardia windows] the update check failed: ${message}`);
-      if (asked) await deps.tell("Ardia couldn't check for updates", `${message[0]?.toUpperCase() ?? ""}${message.slice(1)}. Try again later, or see ${WINDOWS_RELEASE_PAGE}.`);
+      if (asked) await deps.tell("Ard couldn't check for updates", `${message[0]?.toUpperCase() ?? ""}${message.slice(1)}. Try again later, or see ${WINDOWS_RELEASE_PAGE}.`);
     };
     try {
       const status = await engineStatus();
       const current = status?.current;
       if (!status || !current || status.kind === "unsupported") {
-        if (asked) await deps.tell("Updates aren't set up for this build", "This copy of Ardia can't check for updates by itself. Download the newest build from ardia.dev.");
+        if (asked) await deps.tell("Updates aren't set up for this build", "This copy of Ard can't check for updates by itself. Download the newest build from ardia.dev.");
         return;
       }
       const saved = await preferences();
@@ -392,13 +392,13 @@ export function windowsUpdater(deps: WindowsUpdateDeps) {
         return;
       }
       if (status.phase === "downloading" && status.offer) {
-        if (asked) await deps.tell(`Downloading Ardia ${status.offer.version}`, `${named(status.offer)} is downloading. Ardia tells you when it's ready to install.`);
+        if (asked) await deps.tell(`Downloading Ard ${status.offer.version}`, `${named(status.offer)} is downloading. Ard tells you when it's ready to install.`);
         return;
       }
       const answer = readCheckAnswer(await invokeHost<unknown>(CHECK_METHOD, { args: [] }, deps.host).catch(() => null), current);
       if (!answer) return await failed("verifier", "the update verifier returned an unreadable answer");
       if (answer.status === "busy") {
-        if (asked) await deps.tell("Ardia is already checking for updates", "Try again in a moment.");
+        if (asked) await deps.tell("Ard is already checking for updates", "Try again in a moment.");
         return;
       }
       if (answer.status === "failed") return await failed(answer.reason, answer.message);
@@ -407,12 +407,12 @@ export function windowsUpdater(deps: WindowsUpdateDeps) {
       await remember({ lastCheck: now() }).catch(() => {});
       if (answer.status === "notPublished") {
         noteUpdateCheck(asked, "upToDate", consent);
-        if (asked) await deps.tell("No Windows update published yet", `No Windows build of Ardia has been published for updates yet. You have ${named(current)}.`);
+        if (asked) await deps.tell("No Windows update published yet", `No Windows build of Ard has been published for updates yet. You have ${named(current)}.`);
         return;
       }
       if (answer.status === "upToDate") {
         noteUpdateCheck(asked, "upToDate", consent);
-        if (asked) await deps.tell("Ardia is up to date", `You have ${named(current)}, the newest build for Windows.`);
+        if (asked) await deps.tell("Ard is up to date", `You have ${named(current)}, the newest build for Windows.`);
         return;
       }
       noteUpdateCheck(asked, "found", consent);

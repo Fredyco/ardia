@@ -67,7 +67,7 @@ const MAC_SHORTCUTS: Record<string, Pick<NativeMenuItem, "key" | "modifiers">> =
 const CLOSE_WINDOW = "window:close";
 export const REQUEST_WINDOW_CLOSE_METHOD = "ArdiaShell.requestWindowClose";
 export type NativeMenuOptions = { appName?: string; closeThroughHost?: boolean };
-const APP_MENU = "menu:Ardia";
+const APP_MENU = "menu:Ard";
 const QUIT = "std:quit:";
 const appMenuStandardItems = (appName: string): NativeMenuItem[] => [
   { separator: true },

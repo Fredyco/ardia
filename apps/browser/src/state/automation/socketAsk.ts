@@ -5,7 +5,7 @@ import { now } from "./socketTargets";
 import { OpError } from "./workspaceTargets";
 import { STOPPED, type SocketCall } from "./socketCatalog";
 
-const UNSEEN = "Ardia would have to ask first, and nobody can see that question here (its window isn't on screen, or Ardia runs in the background)";
+const UNSEEN = "Ard would have to ask first, and nobody can see that question here (its window isn't on screen, or Ard runs in the background)";
 
 type Waiting = { connection: number; key: string; dismiss: () => void };
 
@@ -20,7 +20,7 @@ export function askWhereSeen(outcome: string, call: SocketCall): CloseAsk {
     waiting.add(entry);
     try {
       const answer = await Promise.race([confirm({ ...options, onlyIfShown: true, dismissKey: entry.key }), dismissed]);
-      if (answer === "dismissed") throw new OpError("refused", `${outcome}: the client left or control was turned off before anyone answered, so Ardia took the question away.`);
+      if (answer === "dismissed") throw new OpError("refused", `${outcome}: the client left or control was turned off before anyone answered, so Ard took the question away.`);
       if (answer.unshown) throw new OpError("refused", `${outcome}: ${UNSEEN}.`);
       return answer;
     } finally {

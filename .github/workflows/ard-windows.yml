@@ -3,7 +3,7 @@ name: Ard Windows build
 on:
   workflow_dispatch:
   push:
-    branches: [win]
+    branches: [ard-win]
 
 permissions:
   contents: read

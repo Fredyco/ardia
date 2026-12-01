@@ -32,6 +32,7 @@ export const DEFAULT_KEYS: Readonly<Record<string, readonly string[]>> = {
   "tabSwitcher:backward": ["⇧⌘⇥"],
   "std:quit:": ["⇧⌘Q"],
   "std:toggleFullScreen:": ["F11"],
+  bookmarkPage: ["⌥⌘D"],
 };
 
 export const SHORTCUTS_SHOWN_AS_GLYPHS = false;

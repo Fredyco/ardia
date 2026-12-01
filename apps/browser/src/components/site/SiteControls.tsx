@@ -183,7 +183,7 @@ export function SiteControlsPanel({
         void copyPageUrl(tabId);
       }}
     />,
-    findable ? (
+    findable && PLATFORM_FEATURES.pagePictures ? (
       <ActionTile
         key="picture"
         icon="camera.viewfinder"

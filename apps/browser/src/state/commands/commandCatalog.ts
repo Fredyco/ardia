@@ -256,6 +256,8 @@ export const UNAVAILABLE_COMMANDS: ReadonlySet<string> = new Set([
   ...(PLATFORM_FEATURES.exportsBookmarksAndPasswords ? [] : EXPORT_COMMANDS),
   ...(PLATFORM_FEATURES.webKit ? [] : WEBKIT_COMMANDS),
   ...(PLATFORM_FEATURES.contentBlocker ? [] : HIDING_COMMANDS),
+  ...(PLATFORM_FEATURES.plugins ? [] : ["toggleAssistantPanel"]),
+  ...(PLATFORM_FEATURES.pagePictures ? [] : ["copyPagePicture"]),
 ]);
 export const LITTLE_ARDIA_PAGE_COMMANDS: ReadonlySet<string> = new Set(commandsWhere((c) => c.littleArdia === "page"));
 

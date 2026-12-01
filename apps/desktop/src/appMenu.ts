@@ -252,14 +252,13 @@ export function appMenuItems(state: MenuState, shortcuts: AppMenuShortcuts = new
       cmd("downloads"),
       cmd("taskManager"),
       cmd("mergeAllWindows"),
-      ...(multipleProfiles ? [separator, sub("Profiles", [
+      separator,
+      sub("Profiles", [
         ...state.profiles.map(entry("switchProfile", true)),
         separator,
-        cmd("nextProfile"),
-        cmd("previousProfile"),
-        separator,
+        ...(multipleProfiles ? [cmd("nextProfile"), cmd("previousProfile"), separator] : []),
         cmd("newProfile"),
-      ])] : []),
+      ]),
     ]),
     sub("Help", [
       cmd("reportProblem"),

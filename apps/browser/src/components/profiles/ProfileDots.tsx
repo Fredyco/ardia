@@ -12,7 +12,6 @@ import { TooltipAbove } from "../ui/TooltipAbove";
 import { SIDEBAR_FOOTER_DOWNLOADS } from "../sidebar/geometry";
 import { switcherCellWidth, switcherIcons, SwitcherMark } from "./ProfileIcons";
 import { openProfileItemMenu } from "./profileMenu";
-import { profileSwitcherShown } from "../../state/profiles/switcherShown";
 import { switcherIconOf } from "../../state/profiles/switcherMark";
 import { profileSwitcher } from "./tokens";
 import { buttonMotion, usePressScaleMotion } from "../ui/motion";
@@ -20,6 +19,7 @@ import { useProfileHold, useProfileTarget } from "../sidebar/DragProvider";
 import { useSidebarTokens } from "../sidebar/tokens";
 import { useDotReorder } from "./useDotReorder";
 import { dotsRowLeftInset } from "./dotsRow";
+import { runCommand } from "../../state/commands/commands";
 
 export const PROFILE_DOTS_HEIGHT = profileSwitcher.height;
 const { band: BAND, dotTooltipLift, holdPlate } = profileSwitcher;
@@ -30,7 +30,7 @@ export function useProfileDotsShown() {
   const incognito = useIsIncognito();
   const count = useProfileOrder((o) => o.length);
   const enabled = useSettings((s) => s.showProfileDots);
-  return profileSwitcherShown({ showProfileDots: enabled }, count, incognito);
+  return enabled && !incognito && count >= 1;
 }
 
 export function ProfileDots({ windowId, width, besideDownloads }: { windowId: string; width: number; besideDownloads: boolean }) {
@@ -40,7 +40,7 @@ export function ProfileDots({ windowId, width, besideDownloads }: { windowId: st
   const { pages, pager } = usePagerPages(windowId);
   const cells = ids.map((_, i) => switcherCellWidth(icons[i] ?? null));
   const reorder = useDotReorder(ids, cells);
-  const rowWidth = cells.reduce((sum, cell) => sum + cell, 0);
+  const rowWidth = cells.reduce((sum, cell) => sum + cell, 0) + ADD_CELL;
   return (
     <View style={{ height: PROFILE_DOTS_HEIGHT, alignItems: "center", paddingLeft: besideDownloads ? dotsRowLeftInset(width, rowWidth, SIDE_ROOM_BESIDE_DOWNLOADS) : 0 }}>
       <View style={{ marginTop: (PROFILE_DOTS_HEIGHT - 3 - BAND) / 2, height: BAND, flexDirection: "row" }}>
@@ -58,7 +58,28 @@ export function ProfileDots({ windowId, width, besideDownloads }: { windowId: st
             reordering={reorder.dragging !== null}
           />
         ))}
+        <AddSpace windowId={windowId} />
       </View>
+    </View>
+  );
+}
+
+const ADD_CELL = 22;
+
+function AddSpace({ windowId }: { windowId: string }) {
+  const theme = useTheme();
+  const { hovered, hoverProps } = useHover();
+  const create = () => void runCommand({ command: "newProfile", arg: null, windowId });
+  return (
+    <View {...hoverProps} style={{ width: ADD_CELL, height: BAND, alignItems: "center", justifyContent: "center" }}>
+      <Pressable tooltip="New Space" accessibilityRole="button" accessibilityLabel="New Space" onAccessibilityTap={create} onPress={create}>
+        {({ pressed }) => (
+          <View style={{ width: 18, height: 18, borderRadius: 9, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.6 : 1 }}>
+            <View style={{ position: "absolute", width: 10, height: 1.5, borderRadius: 1, backgroundColor: hovered ? theme.textPrimary : theme.textTertiary }} />
+            <View style={{ position: "absolute", width: 1.5, height: 10, borderRadius: 1, backgroundColor: hovered ? theme.textPrimary : theme.textTertiary }} />
+          </View>
+        )}
+      </Pressable>
     </View>
   );
 }

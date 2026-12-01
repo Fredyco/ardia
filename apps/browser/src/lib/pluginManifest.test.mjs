@@ -42,7 +42,7 @@ test("a newer manifest needs a newer Ardia and never loads", () => {
   const read = readManifest(JSON.stringify({ ...base(), manifest: MANIFEST_VERSION + 1 }));
   assert.equal(read.manifest, null);
   assert.equal(read.newer, true);
-  assert.match(read.problems[0], /needs a newer Ardia/);
+  assert.match(read.problems[0], /needs a newer Ard/);
 });
 
 test("every problem is reported at once, with its path", () => {

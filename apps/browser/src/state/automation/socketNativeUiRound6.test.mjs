@@ -50,7 +50,7 @@ test("a background Ardia runs nothing from the menu bar: native items are refuse
   try {
     const refused = await call("menus.runBar", { path: minimize.path, ref: minimize.ref, window: windowId });
     assert.equal(refused.error?.code, "refused");
-    assert.match(refused.error.message, /background Ardia runs no native menu item/);
+    assert.match(refused.error.message, /background Ard runs no native menu item/);
     assert.deepEqual(stub.surfaces.performed, []);
     assert.equal((await call("menus.runBar", { path: print.path, ref: print.ref, window: windowId })).error?.code, "refused", "needs the person");
     const direct = runMethod({ command: "toggleSidebar", arg: null, window: windowId, tab: null }, true);

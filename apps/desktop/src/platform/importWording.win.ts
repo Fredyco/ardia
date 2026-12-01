@@ -15,6 +15,6 @@ export const UNLOCK_WORDS: UnlockWords = {
   locked: "Windows couldn't unlock this browser's key for your account. Sign out of Windows and back in, then try again, or skip the encrypted data.",
   firefoxNotFound: (source, key) => `Windows has no “${key}” key for your account, so ${source}'s saved card numbers can't be read. Skip the encrypted data to import the rest.`,
   notFound: (item, source) => `Windows has no ${item} key for your account, so ${source}'s encrypted data can't be read. Skip the encrypted data to import the rest.`,
-  unavailable: "Windows couldn't open its encrypted storage. Restart Ardia, then try again, or skip the encrypted data.",
+  unavailable: "Windows couldn't open its encrypted storage. Restart Ard, then try again, or skip the encrypted data.",
   timeout: (retry) => `Windows didn't answer in time. ${retry}`,
 };

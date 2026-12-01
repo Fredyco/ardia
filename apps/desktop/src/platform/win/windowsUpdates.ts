@@ -50,21 +50,21 @@ export function windowsUpdaterFor(host: ArdiaHost): WindowsUpdater {
       void confirm({ title, message, confirmTitle: "OK", cancelTitle: "", windowId }).catch(() => console.info(`[ardia windows] ${title}: ${message}`));
     },
     offer: (update, failed) =>
-      toast(windowId, `Ardia ${update.version} is available`, failed ? "Ardia couldn't install it. Download the installer from its release page." : "Download the installer from its release page.", {
+      toast(windowId, `Ard ${update.version} is available`, failed ? "Ard couldn't install it. Download the installer from its release page." : "Download the installer from its release page.", {
         icon: UPDATE_ICON,
         sticky: true,
         action: { title: "View", run: () => (noteUpdatePageOpened(), open(WINDOWS_RELEASE_PAGE)) },
         secondary: { title: "Later", run: noteUpdateNoticeDismissed },
       }),
     offerInstall: (update, install) =>
-      toast(windowId, `Ardia ${update.version} is available`, `Download ${named(update)} (${installerSize(update)}) and restart when you're ready.`, {
+      toast(windowId, `Ard ${update.version} is available`, `Download ${named(update)} (${installerSize(update)}) and restart when you're ready.`, {
         icon: UPDATE_ICON,
         sticky: true,
         action: { title: "Update", run: install },
         secondary: { title: "Later", run: noteUpdateNoticeDismissed },
       }),
     ready: (update, restart) =>
-      toast(windowId, `Ardia ${update.version} is ready`, "Restart to finish updating. Ardia closes, installs it and opens again.", {
+      toast(windowId, `Ard ${update.version} is ready`, "Restart to finish updating. Ard closes, installs it and opens again.", {
         icon: UPDATE_ICON,
         sticky: true,
         action: { title: "Restart", run: restart },

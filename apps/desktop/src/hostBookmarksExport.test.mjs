@@ -8,7 +8,7 @@ const tree = {
   other: { id: "other", k: "f", t: "Other bookmarks", a: 1_700_000_000_000, c: [{ id: "b", k: "u", t: "Loose", u: "https://loose.example/", a: 1_711_000_000_000 }] },
 };
 
-function rig({ capabilities = ["bookmarks.tree", "favicons.get"], listed = [[{ state: "downloading", path: "" }], [{ state: "finished", path: "/home/u/Downloads/Ardia Bookmarks.html" }]], icons = { pages: { "https://ardia.dev/": { png: "AAAA", icon: "https://ardia.dev/favicon.ico" }, "https://loose.example/": { png: "not base64!", icon: "" } } } } = {}) {
+function rig({ capabilities = ["bookmarks.tree", "favicons.get"], listed = [[{ state: "downloading", path: "" }], [{ state: "finished", path: "/home/u/Downloads/Ard Bookmarks.html" }]], icons = { pages: { "https://ardia.dev/": { png: "AAAA", icon: "https://ardia.dev/favicon.ico" }, "https://loose.example/": { png: "not base64!", icon: "" } } } } = {}) {
   const calls = [];
   const saved = [];
   const released = [];
@@ -39,7 +39,7 @@ function rig({ capabilities = ["bookmarks.tree", "favicons.get"], listed = [[{ s
 
 test("an export builds the HTML from the profile's tree and icons, downloads it and answers the saved path", async () => {
   const { host, platform, calls, saved, released } = rig();
-  assert.equal(await exportBookmarksToDownloads(host, "Work", platform), "/home/u/Downloads/Ardia Bookmarks.html");
+  assert.equal(await exportBookmarksToDownloads(host, "Work", platform), "/home/u/Downloads/Ard Bookmarks.html");
   assert.deepEqual(calls.slice(0, 2), [["bookmarks.tree", "Work", {}], ["favicons.get", "Work", { pages: ["https://ardia.dev/", "https://loose.example/"], icons: [], size: 16 }]]);
   assert.ok(calls.slice(2).every(([name, profile]) => name === "downloads.list" && profile === "default"));
   assert.equal(saved.length, 1);
@@ -52,7 +52,7 @@ test("an export builds the HTML from the profile's tree and icons, downloads it 
 
 test("an export still saves when icons can't be read", async () => {
   const { host, platform, saved } = rig({ icons: null });
-  assert.equal(await exportBookmarksToDownloads(host, "", platform), "/home/u/Downloads/Ardia Bookmarks.html");
+  assert.equal(await exportBookmarksToDownloads(host, "", platform), "/home/u/Downloads/Ard Bookmarks.html");
   assert.equal(saved[0].html.includes("ICON="), false);
 });
 

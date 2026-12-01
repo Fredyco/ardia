@@ -95,7 +95,7 @@
     </command>
   </suite>
 
-  <suite name="Ardia Suite" code="NNys" description="Browsing: tabs, profiles and page scripting.">
+  <suite name="Ard Suite" code="NNys" description="Browsing: tabs, profiles and page scripting.">
     <class name="tab" code="DiaT" plural="tabs" description="A browser tab.">
       <cocoa class="ArdiaScriptTab"/>
       <property name="id" code="ID  " type="text" access="r" description="The unique identifier of the tab.">

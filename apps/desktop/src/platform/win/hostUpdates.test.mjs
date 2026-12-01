@@ -211,7 +211,7 @@ test("an installer that doesn't start says so, and the failed run is counted onc
   await settled(() => seen.ready.length === 1);
   await updater.restartWhenReady();
   assert.equal(engine.restarts, 1);
-  assert.deepEqual(seen.told.map((told) => told.title), ["Ardia couldn't install the update"]);
+  assert.deepEqual(seen.told.map((told) => told.title), ["Ard couldn't install the update"]);
   await updater.watch();
   await updater.watch();
   assert.deepEqual(SELF_UPDATE_COUNTS(takeUpdateCounts()), {
@@ -239,7 +239,7 @@ test("up to date and not yet published both say so when asked and record the che
   for (const status of ["upToDate", "notPublished"]) {
     const { updater, seen, engine } = harness({ engine: fakeEngine({ answer: { status } }) });
     await updater.methods.checkForUpdates();
-    assert.deepEqual(seen.told.map((told) => told.title), [status === "upToDate" ? "Ardia is up to date" : "No Windows update published yet"]);
+    assert.deepEqual(seen.told.map((told) => told.title), [status === "upToDate" ? "Ard is up to date" : "No Windows update published yet"]);
     assert.deepEqual(engine.updates, []);
     assert.equal((await updater.methods.updaterState()).lastCheck, 1_000);
   }
@@ -255,7 +255,7 @@ test("a test feed that isn't there is a failure, not up to date", async () => {
   takeUpdateCounts();
   const { updater, seen } = harness({ engine: fakeEngine({ answer: { status: "notPublished" }, isolated: true, testFeed: true }) });
   await updater.methods.checkForUpdates();
-  assert.deepEqual(seen.told.map((told) => told.title), ["Ardia couldn't check for updates"]);
+  assert.deepEqual(seen.told.map((told) => told.title), ["Ard couldn't check for updates"]);
   assert.equal(takeUpdateCounts().update_check_failures, 1);
 });
 
@@ -265,7 +265,7 @@ test("a feed that fails verification is refused, counted by reason, and never do
   for (const reason of ["signature", "manifest", "tooLarge", "missing", "network", "verifier"]) {
     const { updater, seen, engine } = harness({ engine: fakeEngine({ answer: { status: "failed", reason, message: "the update signature could not be verified" } }) });
     await updater.methods.checkForUpdates();
-    assert.deepEqual(seen.told.map((told) => told.title), ["Ardia couldn't check for updates"], reason);
+    assert.deepEqual(seen.told.map((told) => told.title), ["Ard couldn't check for updates"], reason);
     assert.match(seen.told[0].message, /^The update signature could not be verified\./);
     assert.deepEqual(engine.updates, [], reason);
     assert.equal((await updater.methods.updaterState()).switchCheck.phase, "failed");
@@ -277,14 +277,14 @@ test("a feed that fails verification is refused, counted by reason, and never do
 test("a busy engine and a download under way are reported, not checked twice", async () => {
   const busy = harness({ engine: fakeEngine({ answer: { status: "busy" } }) });
   await busy.updater.methods.checkForUpdates();
-  assert.deepEqual(busy.seen.told.map((told) => told.title), ["Ardia is already checking for updates"]);
+  assert.deepEqual(busy.seen.told.map((told) => told.title), ["Ard is already checking for updates"]);
   const engine = fakeEngine();
   engine.check();
   engine.update(OFFER.build);
   const downloading = harness({ engine });
   await downloading.updater.methods.checkForUpdates();
   assert.equal(engine.checks, 1);
-  assert.deepEqual(downloading.seen.told.map((told) => told.title), [`Downloading Ardia ${OFFER.version}`]);
+  assert.deepEqual(downloading.seen.told.map((told) => told.title), [`Downloading Ard ${OFFER.version}`]);
   assert.equal((await downloading.updater.methods.updaterState()).canCheck, false);
 });
 
@@ -304,7 +304,7 @@ test("a download that fails offers the release page once and isn't retried autom
   assert.deepEqual(engine.updates, [OFFER.build], "an automatic check skips the build that failed");
   await updater.check(true);
   await settled(() => seen.asked.length === 1);
-  assert.equal(seen.asked[0].title, "Ardia couldn't install the update");
+  assert.equal(seen.asked[0].title, "Ard couldn't install the update");
   assert.deepEqual(seen.opened, [WINDOWS_RELEASE_PAGE]);
 });
 
@@ -541,11 +541,11 @@ test("Check for Updates during an automatic check says one is under way and star
   const automatic = updater.check(false);
   await settled(() => typeof release === "function");
   await updater.check(true);
-  assert.deepEqual(seen.told.map((told) => told.title), ["Ardia is already checking for updates"]);
+  assert.deepEqual(seen.told.map((told) => told.title), ["Ard is already checking for updates"]);
   release();
   await automatic;
   assert.equal(engine.checks, 1);
-  assert.deepEqual(seen.told.map((told) => told.title), ["Ardia is already checking for updates"], "the automatic check stays quiet");
+  assert.deepEqual(seen.told.map((told) => told.title), ["Ard is already checking for updates"], "the automatic check stays quiet");
 });
 
 test("an old Update toast clicked in another window never takes over a run that started with sharing off", async () => {
@@ -664,7 +664,7 @@ test("clicking Update while another window's check is running keeps the offer an
   engine.phase = "checking";
   browser.seen.offeredInstalls[0].install();
   await settled(() => browser.seen.told.length === 1);
-  assert.deepEqual(browser.seen.told.map((told) => told.title), ["Ardia is checking for updates"]);
+  assert.deepEqual(browser.seen.told.map((told) => told.title), ["Ard is checking for updates"]);
   assert.equal(engine.run, 0, "no download started");
   assert.equal(JSON.parse(docs.get(UPDATE_PREFERENCES)).notified, null, "the offer can be shown again");
   assert.deepEqual(SELF_UPDATE_COUNTS(takeUpdateCounts()), {});

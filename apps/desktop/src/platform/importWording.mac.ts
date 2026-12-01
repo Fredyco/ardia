@@ -15,6 +15,6 @@ export const UNLOCK_WORDS: UnlockWords = {
   locked: "Your Keychain is locked. Unlock it, then try again, or skip the encrypted data.",
   firefoxNotFound: (source, key) => `Your Keychain has no “${key}” item, so ${source}'s saved card numbers can't be read. Skip the encrypted data to import the rest.`,
   notFound: (item, source) => `Your Keychain has no ${item} item, so ${source}'s encrypted data can't be read. Skip the encrypted data to import the rest.`,
-  unavailable: "The Keychain couldn't be opened. Restart Ardia, then try again, or skip the encrypted data.",
+  unavailable: "The Keychain couldn't be opened. Restart Ard, then try again, or skip the encrypted data.",
   timeout: (retry) => `The Keychain didn't answer in time. ${retry}`,
 };

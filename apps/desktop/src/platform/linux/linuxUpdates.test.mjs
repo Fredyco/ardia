@@ -89,7 +89,7 @@ test("from Settings with no regular window to open it in, Ardia says so and offe
   await linuxUpdaterFor(managedHost(FLATPAK_DATA, "settings")).methods.checkForUpdates();
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(ui.confirms.length, 2);
-  assert.equal(ui.confirms[1].title, "Ardia couldn't open the release page");
+  assert.equal(ui.confirms[1].title, "Ard couldn't open the release page");
   assert.match(ui.confirms[1].message, new RegExp(RELEASE_PAGE.replaceAll(".", "\\.")));
   assert.deepEqual([ui.confirms[1].confirmTitle, ui.confirms[1].cancelTitle], ["Copy Link", "OK"]);
   assert.deepEqual([ui.opened, ui.copied], [[], [RELEASE_PAGE]]);

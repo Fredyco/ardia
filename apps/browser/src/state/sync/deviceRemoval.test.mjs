@@ -172,7 +172,7 @@ test("two Macs with the same name are told apart: only the other one can be remo
     assert.ok(other.version && other.os, JSON.stringify(other));
     const at = other.lastSeen;
     assert.equal(typeof at, "number");
-    assert.equal(deviceDetail(other, (t) => (t === at ? "3 weeks ago" : "?")), `last synced 3 weeks ago · Ardia ${other.version} · ${other.os}`);
+    assert.equal(deviceDetail(other, (t) => (t === at ? "3 weeks ago" : "?")), `last synced 3 weeks ago · Ard ${other.version} · ${other.os}`);
     assert.equal(other.os, "macOS 27.0");
     assert.equal(deviceDetail({ lastSeen: null }, () => "?"), "hasn’t synced yet");
   });

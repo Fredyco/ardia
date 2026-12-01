@@ -4,7 +4,7 @@ type CredentialKind = "passwords" | "autofill";
 type KeyStoreState = "ok" | "notFound" | "locked" | "unavailable" | undefined;
 
 export const unprotectedNotice = (kind: CredentialKind): string =>
-  `Windows didn't give Chromium its encryption key, so ${kind === "passwords" ? "new passwords" : "new card numbers"} are only obfuscated with a built-in key instead of encrypted. Restart Ardia, and if it keeps happening, sign out of Windows and back in.`;
+  `Windows didn't give Chromium its encryption key, so ${kind === "passwords" ? "new passwords" : "new card numbers"} are only obfuscated with a built-in key instead of encrypted. Restart Ard, and if it keeps happening, sign out of Windows and back in.`;
 
 export const SYNC_KEY_NOT_SAVED = "Couldn’t save the sync key in this PC’s encrypted storage.";
 

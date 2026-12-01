@@ -72,7 +72,7 @@ const byTitle = (items, title) => items.find((item) => item.title === title);
 
 test("the native menu bar has the RN macOS menus in order, with the system Window, Help and Bookmarks menus", () => {
   const bar = spec();
-  assert.deepEqual(bar.map((menu) => menu.title), ["Ardia", "File", "Edit", "View", "Tabs", "Bookmarks", "History", "Extensions", "Window", "Help"]);
+  assert.deepEqual(bar.map((menu) => menu.title), ["Ard", "File", "Edit", "View", "Tabs", "Bookmarks", "History", "Extensions", "Window", "Help"]);
   assert.equal(byTitle(bar, "Window").role, "windowMenu");
   assert.equal(byTitle(bar, "Help").role, "helpMenu");
   assert.equal(byTitle(bar, "Bookmarks").role, "bookmarksMenu");
@@ -84,7 +84,7 @@ test("the native menu bar has the RN macOS menus in order, with the system Windo
 test("edit, window, about and full-screen items use AppKit roles, and window actions without a role come back as picks", () => {
   const bar = spec();
   assert.deepEqual(byTitle(bar, "Edit").children.filter((item) => item.role).map((item) => item.role), ["undo", "redo", "cut", "copy", "paste", "pasteAndMatchStyle", "selectAll"]);
-  assert.equal(find(bar, (item) => item.title === "About Ardia").role, "about");
+  assert.equal(find(bar, (item) => item.title === "About Ard").role, "about");
   assert.equal(find(bar, (item) => item.title === "Minimize").role, "minimize");
   assert.equal(find(bar, (item) => item.title === "Maximize").role, "zoom");
   assert.equal(find(bar, (item) => item.title === "Enter Full Screen").role, "toggleFullScreen");
@@ -208,7 +208,7 @@ test("every window pushes its own bar at start and on structural changes, and th
   await h.settle();
   assert.equal(h.sent.length, 1);
   assert.equal(h.sent[0].method, SET_MAIN_MENU_METHOD);
-  assert.equal(h.sent[0].args.items[0].title, "Ardia");
+  assert.equal(h.sent[0].args.items[0].title, "Ard");
   h.change({ disabled: [...DISABLED, "forward"] });
   h.change({ checked: ["toggleSidebar"] });
   assert.equal(h.timers.size, 1);
@@ -260,7 +260,7 @@ test("Quit and full screen keep the Mac's own shortcuts, and the Ardia menu has 
   const app = bar[0].children;
   const titles = app.map((item) => (item.separator ? "---" : item.title));
   const at = titles.indexOf("Services");
-  assert.deepEqual(titles.slice(at - 1), ["---", "Services", "---", "Hide Ardia", "Hide Others", "Show All", "---", "Quit Ardia"]);
+  assert.deepEqual(titles.slice(at - 1), ["---", "Services", "---", "Hide Ard", "Hide Others", "Show All", "---", "Quit Ard"]);
   assert.deepEqual(app.slice(at, at + 4).map((item) => [item.role, item.key, item.modifiers]), [["services", undefined, undefined], [undefined, undefined, undefined], ["hide", "h", 8], ["hideOthers", "h", 12]]);
   assert.deepEqual(app[at].children, []);
   assert.equal(new Set(app.filter((item) => item.key).map((item) => `${item.key}:${item.modifiers}`)).size, app.filter((item) => item.key).length);
@@ -303,7 +303,7 @@ test("Close Window uses the host's close request when it has one and AppKit's ow
 
 test("Settings and Import get their own bar with Close Window, editing and the window menu", () => {
   const bar = utilityMenuSpec();
-  assert.deepEqual(bar.map((menu) => menu.title), ["Ardia", "File", "Edit", "Window", "Help"]);
+  assert.deepEqual(bar.map((menu) => menu.title), ["Ard", "File", "Edit", "Window", "Help"]);
   assert.deepEqual(bar[1].children.map((item) => [item.title, item.role]), [["Close Window", "close"]]);
   assert.deepEqual(utilityMenuSpec({ closeThroughHost: true })[1].children.map((item) => [item.command, item.arg]), [[MENU_PICK, "window:close"]]);
   assert.deepEqual(bar[2].children.filter((item) => item.role).map((item) => item.role), ["undo", "redo", "cut", "copy", "paste", "pasteAndMatchStyle", "selectAll"]);

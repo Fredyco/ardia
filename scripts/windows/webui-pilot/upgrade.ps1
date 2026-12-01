@@ -471,7 +471,7 @@ function Test-InstalledUpgrade {
   try { & (Join-Path $packaging 'launcher-identity.ps1') -Icon (Join-Path $installDir 'Ardia.ico') -To (Join-Path $installDir 'Ardia.exe') -Check | Out-Null; $identity = $LASTEXITCODE } catch { $identity = $_.Exception.Message }
   Check 'installed-webui-identity' ("$identity" -eq '0') "launcher-identity -Check on the installed Ardia.exe: $identity"
   $entry = Get-ItemProperty -LiteralPath $uninstallEntry -ErrorAction SilentlyContinue
-  Check 'installed-webui-uninstall-entry' ($entry -and $entry.DisplayName -eq 'Ardia' -and (Test-Path -LiteralPath (($entry.DisplayIcon -split ',')[0].Trim('"')) -PathType Leaf)) "uninstall entry '$($entry.DisplayName)' $($entry.DisplayVersion), icon '$($entry.DisplayIcon)'"
+  Check 'installed-webui-uninstall-entry' ($entry -and $entry.DisplayName -eq 'Ard' -and (Test-Path -LiteralPath (($entry.DisplayIcon -split ',')[0].Trim('"')) -PathType Leaf)) "uninstall entry '$($entry.DisplayName)' $($entry.DisplayVersion), icon '$($entry.DisplayIcon)'"
   Test-SameShellUpdate
   $sameShell = Get-ShellLayoutProblems $installDir 'webui'
   Check 'same-shell-update-layout' ($sameShell.Count -eq 0) "the WebUI install after the update and the cleanup of its test files: $(if ($sameShell.Count) { $sameShell -join '; ' } else { 'no problems' })"

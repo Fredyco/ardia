@@ -2,8 +2,8 @@ import type { Plugin } from "vite";
 import { toPosixPath } from "../../../../desktopPaths";
 import type { Wording } from "./credentialWording";
 
-const UNAVAILABLE = "Ardia reads your calendars through Evolution Data Server, which isn't running in this session. Install GNOME Calendar or Evolution, add your accounts in GNOME Online Accounts, then try again.";
-const REFUSED = "Evolution Data Server refused to share your calendars with Ardia. If Ardia runs in a sandbox, let it reach Evolution Data Server on the session bus, then try again.";
+const UNAVAILABLE = "Ard reads your calendars through Evolution Data Server, which isn't running in this session. Install GNOME Calendar or Evolution, add your accounts in GNOME Online Accounts, then try again.";
+const REFUSED = "Evolution Data Server refused to share your calendars with Ard. If Ard runs in a sandbox, let it reach Evolution Data Server on the session bus, then try again.";
 
 export const CALENDAR_WORDING: readonly Wording[] = [
   {
@@ -11,7 +11,7 @@ export const CALENDAR_WORDING: readonly Wording[] = [
     replacements: [
       ["Uses the Calendar app's accounts.", "Uses Evolution Data Server: the accounts in GNOME Online Accounts and the calendars in GNOME Calendar or Evolution."],
       [
-        `"Ardia isn't allowed to read your calendars. Allow it in System Settings › Privacy & Security › Calendars."`,
+        `"Ard isn't allowed to read your calendars. Allow it in System Settings › Privacy & Security › Calendars."`,
         `(access === "restricted" ? ${JSON.stringify(UNAVAILABLE)} : ${JSON.stringify(REFUSED)})`,
       ],
       [
@@ -32,8 +32,8 @@ export const CALENDAR_WORDING: readonly Wording[] = [
         `<Button variant="text" look="link" title="Try Again" onPress={() => void connectCalendar()} />`,
       ],
       [
-        "Allow Ardia in System Settings › Privacy & Security › Calendars to see your meetings here.",
-        "Ardia can't read your calendars from Evolution Data Server. Settings › Automations › Calendar shows how to fix it.",
+        "Allow Ard in System Settings › Privacy & Security › Calendars to see your meetings here.",
+        "Ard can't read your calendars from Evolution Data Server. Settings › Automations › Calendar shows how to fix it.",
       ],
     ],
   },
@@ -43,17 +43,17 @@ export const CALENDAR_WORDING: readonly Wording[] = [
       [`export const openCalendarPrivacy = () => void openExternalURL("x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars");`, "export const openCalendarPrivacy = () => {};"],
       [`const CALENDARS_PRIVACY = "System Settings › Privacy & Security › Calendars";`, ""],
       [
-        `  if (access === "restricted") return \`Calendar access is restricted on this Mac, by Screen Time or your organization. If you can change it, allow Ardia in \${CALENDARS_PRIVACY}.\`;
-  if (access === "writeOnly") return \`Ardia can only add events to your calendars. Choose Full Access for Ardia in \${CALENDARS_PRIVACY}.\`;
-  if (access === "denied") return \`Ardia isn't allowed to read your calendars. Turn on Ardia in \${CALENDARS_PRIVACY}.\`;
-  const launcherHint = request?.responsible === "other" ? " macOS may have checked the app that opened Ardia instead of Ardia: quit Ardia, open it from the Dock or Finder, then connect again." : "";
-  if (request?.error) return \`macOS couldn't give Ardia calendar access (\${request.error}). Check \${CALENDARS_PRIVACY}.\${launcherHint}\`;
-  if (launcherHint) return \`macOS didn't ask Ardia for calendar access.\${launcherHint}\`;
-  return \`macOS didn't ask for calendar access. Allow Ardia in \${CALENDARS_PRIVACY}.\`;`,
+        `  if (access === "restricted") return \`Calendar access is restricted on this Mac, by Screen Time or your organization. If you can change it, allow Ard in \${CALENDARS_PRIVACY}.\`;
+  if (access === "writeOnly") return \`Ard can only add events to your calendars. Choose Full Access for Ard in \${CALENDARS_PRIVACY}.\`;
+  if (access === "denied") return \`Ard isn't allowed to read your calendars. Turn on Ard in \${CALENDARS_PRIVACY}.\`;
+  const launcherHint = request?.responsible === "other" ? " macOS may have checked the app that opened Ard instead of Ard: quit Ard, open it from the Dock or Finder, then connect again." : "";
+  if (request?.error) return \`macOS couldn't give Ard calendar access (\${request.error}). Check \${CALENDARS_PRIVACY}.\${launcherHint}\`;
+  if (launcherHint) return \`macOS didn't ask Ard for calendar access.\${launcherHint}\`;
+  return \`macOS didn't ask for calendar access. Allow Ard in \${CALENDARS_PRIVACY}.\`;`,
         `  if (access === "restricted") return ${JSON.stringify(UNAVAILABLE)};
   if (access === "denied" || access === "writeOnly") return ${JSON.stringify(REFUSED)};
   if (request?.error) return \`Evolution Data Server couldn't share your calendars (\${request.error}).\`;
-  return "Ardia didn't get access to your calendars. Try again.";`,
+  return "Ard didn't get access to your calendars. Try again.";`,
       ],
     ],
   },

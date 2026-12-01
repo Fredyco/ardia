@@ -327,7 +327,7 @@ export async function releaseHeldLoginIfGone(host: ArdiaHost, profile: string, o
 
 export class HeldLoginsResetError extends Error {
   constructor() {
-    super("Ardia couldn’t reset the passwords sync was holding, so it undid the change. Try again.");
+    super("Ard couldn’t reset the passwords sync was holding, so it undid the change. Try again.");
   }
 }
 

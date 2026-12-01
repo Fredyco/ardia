@@ -138,7 +138,7 @@ function FirstWindowCommitted({ typeahead, launch }: { typeahead: boolean; launc
 
 async function start() {
   setSharedCommands((command) => Object.hasOwn(COMMANDS, command) && !LINUX_APP_COMMANDS.has(command));
-  if (!ardiaHost) throw new Error("The Linux desktop UI requires an Ardia native host");
+  if (!ardiaHost) throw new Error("The Linux desktop UI requires an Ard native host");
   setNewTabPrewarm(false);
   const { windowId, profileId } = ardiaHost.bootstrap;
   const utility = isLinuxUtility(windowId);

@@ -48,7 +48,7 @@ export function hostProfile(profile: string | undefined, host: ArdiaHost = ardia
 }
 
 export function invokeHost<T = unknown>(method: string, args: Record<string, unknown>, host: ArdiaHost = ardiaHost!): Promise<T> {
-  if (!host) return Promise.reject(new Error(`Ardia host unavailable: ${method}`));
+  if (!host) return Promise.reject(new Error(`Ard host unavailable: ${method}`));
   return Promise.resolve().then(() => host.invoke(method, args)) as Promise<T>;
 }
 
@@ -65,7 +65,7 @@ export function hostModuleMethod(module: string, method: string, host: ArdiaHost
 }
 
 export function callHost(name: string, profile: string, args: string | null, host: ArdiaHost = ardiaHost!) {
-  if (!host) return Promise.reject(new Error(`Ardia host unavailable: ${name}`));
+  if (!host) return Promise.reject(new Error(`Ard host unavailable: ${name}`));
   if (typeof profile !== "string") return Promise.reject(Object.assign(new Error("Profile must be a string"), { code: "ERR_ENGINE" }));
   return Promise.resolve().then(() => host.call(name, hostProfile(profile, host), args)).then((reply) => {
     if (typeof reply !== "string") throw Object.assign(new Error("The engine reply is not JSON text"), { code: "ERR_BAD_REPLY" });

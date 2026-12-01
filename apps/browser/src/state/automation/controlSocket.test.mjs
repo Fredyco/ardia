@@ -56,7 +56,7 @@ test("hello, unknown methods and malformed lines", async () => {
   assert.equal(call("hello", { protocol: 9 }).result.protocol, 4, "a newer client gets the app's protocol and decides for itself");
   const old = call("hello", { protocol: 3 });
   assert.equal(old.error.code, "unsupported_protocol");
-  assert.match(old.error.message, /speaks control protocol 3, and Ardia 1\.0 needs 4 or later: update the command/);
+  assert.match(old.error.message, /speaks control protocol 3, and Ard 1\.0 needs 4 or later: update the command/);
   assert.equal(call("hello", { protocol: "4" }).error.code, "bad_request");
   const unknown = call("dance");
   assert.equal(unknown.error.code, "unknown_method");

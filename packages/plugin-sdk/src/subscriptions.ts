@@ -114,7 +114,7 @@ export function createSubscriptionSync(rpc: Rpc, registry: Registry, report: (er
     streak = now() - lastResyncAt < RESYNC_WINDOW_MS ? streak + 1 : 0;
     if (streak >= MAX_RESYNC_STREAK) {
       gaveUp = true;
-      report(new PluginError("state_desync", `Ardia's channel dropped state events ${MAX_RESYNC_STREAK} times in a row right after a resync, so state events stopped resyncing. Subscribe again to start over.`));
+      report(new PluginError("state_desync", `Ard's channel dropped state events ${MAX_RESYNC_STREAK} times in a row right after a resync, so state events stopped resyncing. Subscribe again to start over.`));
       return;
     }
     waiting = true;

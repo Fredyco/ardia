@@ -87,7 +87,7 @@ export function appMenuItems(state: MenuState, shortcuts: AppMenuShortcuts = new
 
   return [
     sub("Ard", [
-      { id: ABOUT, title: "About Ardia" },
+      { id: ABOUT, title: "About Ard" },
       ...(context.updates === "restart" ? [{ id: RESTART_TO_UPDATE, title: "Restart to Update" }] : context.updates === "check" ? [{ id: CHECK_FOR_UPDATES, title: "Check for Updates…" }] : []),
       separator,
       cmd("openSettings"),
@@ -101,7 +101,7 @@ export function appMenuItems(state: MenuState, shortcuts: AppMenuShortcuts = new
       cmd("newWindow"),
       cmd("newIncognitoWindow"),
       cmd("newLittleArdia"),
-      ...(multipleProfiles ? [sub("New Little Ardia Window in Profile", state.profiles.map(entry("newLittleArdia")))] : []),
+      ...(multipleProfiles ? [sub("New Little Ard Window in Profile", state.profiles.map(entry("newLittleArdia")))] : []),
       cmd("reopenClosedTab"),
       cmd("reopenClosedWindow"),
       cmd("openFile"),

@@ -139,7 +139,7 @@ export function structuralMenuState(state: MenuState): MenuState {
   return { ...state, bookmarkFolders: [], recentBookmarks: [], bookmarksBar: [], otherBookmarks: [], disabled: state.disabled.filter((id) => STRUCTURAL_DISABLED.has(id)), checked: [], titles: {} };
 }
 
-export function nativeMenuSpec(items: readonly MenuItem[], flags: MenuFlags = NO_MENU_FLAGS, { appName = "Ardia", closeThroughHost = false }: NativeMenuOptions = {}): NativeMenuItem[] {
+export function nativeMenuSpec(items: readonly MenuItem[], flags: MenuFlags = NO_MENU_FLAGS, { appName = "Ard", closeThroughHost = false }: NativeMenuOptions = {}): NativeMenuItem[] {
   const disabled = new Set(flags.disabled);
   const checked = new Set(flags.checked);
   let budget = NATIVE_MENU_MAX_ITEMS;
@@ -191,7 +191,7 @@ export function nativeMenuSpec(items: readonly MenuItem[], flags: MenuFlags = NO
   return items.map((item) => convert(item, 1)).filter((item): item is NativeMenuItem => !!item && !!item.children);
 }
 
-export function utilityMenuSpec({ appName = "Ardia", closeThroughHost = false }: NativeMenuOptions = {}): NativeMenuItem[] {
+export function utilityMenuSpec({ appName = "Ard", closeThroughHost = false }: NativeMenuOptions = {}): NativeMenuItem[] {
   const close: NativeMenuItem = closeThroughHost
     ? { title: "Close Window", command: MENU_PICK, arg: CLOSE_WINDOW, ...MAC_SHORTCUTS[CLOSE_WINDOW] }
     : { title: "Close Window", role: "close", ...MAC_SHORTCUTS[CLOSE_WINDOW] };

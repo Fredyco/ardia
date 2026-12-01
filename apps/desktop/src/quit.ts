@@ -68,7 +68,7 @@ export function createHostQuit(host: ArdiaHost, ask: QuitAsk, locks: QuitLocks |
   if (!hostSupports(QUIT_ROUTE, host))
     return () => Promise.reject(quitError("ERR_UNAVAILABLE", `Quitting isn't available in this ${PLATFORM_TERMS.os} build`));
   return createLinuxQuit({
-    appName: () => "Ardia",
+    appName: () => "Ard",
     warnBeforeQuitting: () => useBrowser.getState().settings.warnBeforeQuitting,
     stopWarning: () => useBrowser.getState().updateSettings({ warnBeforeQuitting: false }),
     ask,

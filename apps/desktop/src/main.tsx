@@ -6,7 +6,7 @@ function showStartupFailure(error: unknown) {
   const root = document.getElementById("root");
   if (root) {
     root.setAttribute("role", "alert");
-    root.textContent = `Ardia could not start: ${error instanceof Error ? error.message : String(error)}`;
+    root.textContent = `Ard could not start: ${error instanceof Error ? error.message : String(error)}`;
   }
 }
 

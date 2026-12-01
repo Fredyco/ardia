@@ -41,7 +41,7 @@ export { setTrafficLightsCenter };
 export { fetchBangList } from "../shellMethods";
 
 const SYSTEM_INFO: SystemInfo = {
-  appName: "Ardia",
+  appName: "Ard",
   appVersion: "linux-dev",
   appBuild: "host",
   bundleId: "dev.ardia.linux",

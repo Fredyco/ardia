@@ -73,7 +73,7 @@ try {
   Write-Host "make-installer: the $shellKind shell ships $(@(Get-Content -LiteralPath $manifest | Where-Object { $_ }).Count) files of its own, listed in $(Get-ShellManifestName $shellKind)"
   & $iscc "/Q" "/DSource=$sourceRoot" "/DOut=$outRoot" "/DCpu=$Cpu" "/DAllowed=$($allowed[$Cpu])" "/DVersion=$Version" "/DIcon=$icon" "/DRetiredList=$retired" "/DKeptList=$kept" "/DShellManifest=$manifest" $script
   if ($LASTEXITCODE -ne 0) { throw "ISCC exited with $LASTEXITCODE" }
-  $setup = Join-Path $outRoot "Ardia-Setup-$Cpu.exe"
+  $setup = Join-Path $outRoot "Ard-Setup-$Cpu.exe"
   if (-not (Test-Path -LiteralPath $setup -PathType Leaf)) { throw "ISCC wrote no $setup" }
   $size = [Math]::Round((Get-Item -LiteralPath $setup).Length / 1MB)
   Write-Host "make-installer: Ardia $Version for $Cpu ($shellKind shell) is $setup ($size MB)"

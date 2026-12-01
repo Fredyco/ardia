@@ -86,7 +86,7 @@ export function appMenuItems(state: MenuState, shortcuts: AppMenuShortcuts = new
   const extensions = state.extensions ?? [];
 
   return [
-    sub("Ardia", [
+    sub("Ard", [
       { id: ABOUT, title: "About Ardia" },
       ...(context.updates === "restart" ? [{ id: RESTART_TO_UPDATE, title: "Restart to Update" }] : context.updates === "check" ? [{ id: CHECK_FOR_UPDATES, title: "Check for Updates…" }] : []),
       separator,

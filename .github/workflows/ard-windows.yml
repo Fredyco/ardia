@@ -66,7 +66,7 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: scripts/windows/fetch-engine.ps1 -Cpu $env:SLUG -Out "${{ runner.temp }}/engine"
+        run: scripts/windows/fetch-engine.ps1 -Cpu $env:SLUG -Out "${{ runner.temp }}/engine" -Repository "${{ github.repository }}"
       - name: Assemble the WebUI build
         shell: pwsh
         run: scripts/windows/assemble-webui.ps1 -Engine "${{ runner.temp }}/engine" -Ui apps/desktop/dist/win -Out "${{ runner.temp }}/ArdiaWebUI" -MigrateBin $env:MIGRATOR -UpdateVerify "${{ runner.temp }}/update-verify/ardia-update-verify.exe" -Shippable -Version $env:VERSION -Build $env:BUILD

@@ -1,0 +1,17 @@
+{
+  "manifest": 2,
+  "name": "ard-updates",
+  "title": "Update Ard",
+  "description": "Keep a list of changes you want in Ard, have Claude build them on GitHub when you are ready, then install the new build.",
+  "version": "0.1.0",
+  "icon": "wand.and.stars",
+  "main": "dist/index.js",
+  "permissions": { "tabs": "read", "network": ["127.0.0.1"] },
+  "contributes": {
+    "commands": [
+      { "name": "open", "title": "Update Ard", "icon": "wand.and.stars", "keywords": ["update", "wish", "fitur", "keinginan", "perbarui"] }
+    ],
+    "toolbar": [{ "id": "updates", "title": "Update Ard", "icon": "wand.and.stars", "command": "open" }],
+    "panels": [{ "id": "updates", "title": "Update Ard", "icon": "wand.and.stars", "mode": "sidecar", "view": "updates", "retainContext": true }]
+  }
+}

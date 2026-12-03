@@ -1,0 +1,95 @@
+# Personal fork: Claude turns the wishes saved in Ard's "Update Ard" panel into commits on ard, then starts the Mac build.
+name: Ard wishes
+
+on:
+  workflow_dispatch:
+    inputs:
+      wishes:
+        description: 'JSON list of {"id": "...", "text": "..."}'
+        required: true
+
+permissions:
+  contents: write
+  actions: write
+  id-token: write
+
+concurrency:
+  group: ard-wishes
+  cancel-in-progress: false
+
+jobs:
+  wishes:
+    name: Build the wishes
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ard
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Wish list
+        env:
+          WISHES: ${{ inputs.wishes }}
+        run: |
+          printf '%s' "$WISHES" > "$RUNNER_TEMP/wishes.json"
+          node -e 'const w=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); if(!Array.isArray(w)||!w.length||w.some(x=>typeof x.id!=="string"||typeof x.text!=="string")) throw new Error("bad wish list"); console.log(w.length+" wishes")' "$RUNNER_TEMP/wishes.json"
+          git config user.name "Ard wishes"
+          git config user.email "ard-wishes@users.noreply.github.com"
+          echo "BASE=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: Claude
+        uses: anthropics/claude-code-action@79726e053e92242dd7646f03bbe761ca2a2a6aa6
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          claude_args: --model opus --max-turns 400 --allowedTools "Bash,Read,Edit,Write,Glob,Grep,TodoWrite"
+          prompt: |
+            You work in a personal fork of the Ardia browser called Ard. The owner listed changes he wants in
+            ${{ runner.temp }}/wishes.json (an array of {id, text}; the text is often in Indonesian).
+
+            Read AGENTS.md first and follow it, plus these fork rules:
+            - Never edit engine/ or the Chromium branding patches; the prebuilt engine depends on them being unchanged.
+            - No code comments. Commit messages are one plain sentence, no attribution lines.
+            - Never add keys, tokens, passwords or private addresses (10.x, 100.64.x, 192.168.x) to the repo.
+            - Speed and lightness matter most; prefer the smallest change that does what the owner asked.
+            - User-visible text says "Ard", never "Ardia".
+
+            For each wish, in order:
+            1. Find where it belongs and make the change. If a wish is unclear, risky, or needs something only the
+               owner can do (an account, a password, a paid service), skip it and say why.
+            2. Run `pnpm --filter @ardia/browser typecheck` (and the tests next to the files you changed, if any)
+               and fix what you broke. If it changed command tables or native functions, regenerate them with
+               `node apps/browser/scripts/command-tables.mjs` or `node packages/hostapi/generate.mjs --write`.
+            3. Commit that wish on its own with `git commit` (do not push).
+
+            When finished, write ${{ runner.temp }}/wish-result.json as an array of
+            {"id": "<wish id>", "done": true|false, "note": "<one or two sentences in Indonesian for the owner: what
+            changed and where to find it, or why it was skipped>"}, one entry per wish.
+      - name: Check and push
+        id: push
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          test -f "$RUNNER_TEMP/wish-result.json" || echo '[]' > "$RUNNER_TEMP/wish-result.json"
+          if [ "$(git rev-parse HEAD)" = "$BASE" ]; then echo "pushed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git status --porcelain | grep -q . && { git stash -u; }
+          if git diff "$BASE" HEAD -- engine | grep -q .; then echo "engine/ was changed; not pushing"; exit 1; fi
+          if git diff "$BASE" HEAD | grep -E '^\+' | grep -qE '(sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|(^|[^0-9])100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]+\.[0-9]+)'; then echo "a key or private address was added; not pushing"; exit 1; fi
+          pnpm --filter @ardia/browser typecheck
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:ard
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+          gh workflow run ard-build.yml --ref ard -R "$GITHUB_REPOSITORY"
+      - name: Result
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: wish-result
+          path: ${{ runner.temp }}/wish-result.json
+          retention-days: 30

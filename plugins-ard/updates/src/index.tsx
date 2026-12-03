@@ -119,7 +119,7 @@ function UpdatesPanel(_props: ViewProps) {
             await act("/wishes/add", { text });
           }}
         >
-          <Form.TextField id={key} placeholder="Fitur yang mau ditambah atau diubah…" autoFocus />
+          <Form.TextField id={key} placeholder="Apa yang mau ditambah atau diubah di Ard?" autoFocus />
         </Form>
         {error ? <Text size="caption" tone="destructive">{error}</Text> : null}
         {s?.installError ? <Text size="caption" tone="destructive">{s.installError}</Text> : null}

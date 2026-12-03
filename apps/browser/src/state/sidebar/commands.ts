@@ -25,6 +25,12 @@ import { closePluginPanel, openPluginPanel } from "../plugins/panels";
 
 const ASSISTANT_PLUGIN = "ard-assistant";
 const ASSISTANT_PANEL = "chat";
+const UPDATES_PLUGIN = "ard-updates";
+const UPDATES_PANEL = "updates";
+
+function togglePanel(windowId: string, plugin: string, panel: string) {
+  if (!closePluginPanel(windowId, plugin, panel).ok) openPluginPanel(windowId, plugin, panel);
+}
 
 function hasCollapsiblePinned(s: BrowserState, w: BrowserState["windows"][string] | undefined): boolean {
   if (!w || !s.profiles[w.profileId] || tabLayoutOf(s, w.id) !== "sidebar") return false;
@@ -87,7 +93,10 @@ export function runSidebarCommand(command: BrowserCommand, arg: string | null, w
       undoLastChange(windowId);
       return true;
     case "toggleAssistantPanel":
-      if (!closePluginPanel(windowId, ASSISTANT_PLUGIN, ASSISTANT_PANEL).ok) openPluginPanel(windowId, ASSISTANT_PLUGIN, ASSISTANT_PANEL);
+      togglePanel(windowId, ASSISTANT_PLUGIN, ASSISTANT_PANEL);
+      return true;
+    case "toggleUpdatesPanel":
+      togglePanel(windowId, UPDATES_PLUGIN, UPDATES_PANEL);
       return true;
     case "returnToPinnedUrl":
       if (tabId) s.returnToPinnedUrl(tabId);

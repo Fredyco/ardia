@@ -77,6 +77,7 @@ export const WINDOWS_KEYS: Readonly<Record<string, readonly (string | null)[]>> 
   selectLastTab: ["Ctrl+9"],
   togglePinnedRow: ["Ctrl+Alt+Shift+D"],
   toggleAssistantPanel: ["Ctrl+Alt+E"],
+  toggleUpdatesPanel: ["Ctrl+Alt+U"],
   newGroupWithTabs: ["Ctrl+Alt+G", null],
   closeTabGroup: ["Ctrl+Alt+W"],
   bookmarkPage: ["Ctrl+D"],

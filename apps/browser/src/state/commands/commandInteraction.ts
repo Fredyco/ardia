@@ -68,6 +68,7 @@ export const COMMAND_INTERACTION: Readonly<Record<BrowserCommand, CommandInterac
   togglePin: "quiet",
   togglePinnedRow: "quiet",
   toggleAssistantPanel: "quiet",
+  toggleUpdatesPanel: "quiet",
   duplicateTab: "quiet",
   moveTabToProfile: "interactive",
   moveTabToWindow: "quiet",

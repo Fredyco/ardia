@@ -38,6 +38,7 @@ enum CommandTable {
     case openSplitPaneBelow
     case useSelectionForFind
     case toggleAssistantPanel
+    case toggleUpdatesPanel
     case findAndReplace
     case jumpToSelection
     case focusNextPane
@@ -170,6 +171,7 @@ enum CommandTable {
     "openSplitPaneBelow": "Open Split Pane Below",
     "useSelectionForFind": "Use Selection for Find",
     "toggleAssistantPanel": "Toggle Assistant",
+    "toggleUpdatesPanel": "Toggle Update Ard",
     "findAndReplace": "Find and Replace…",
     "jumpToSelection": "Jump to Selection",
     "focusNextPane": "Focus Next Split Pane",
@@ -294,6 +296,7 @@ enum CommandTable {
     "openSplitPaneBelow": [("-", [.control, .shift]), ("_", [.control])],
     "useSelectionForFind": [("e", [.option, .command])],
     "toggleAssistantPanel": [("e", [.command])],
+    "toggleUpdatesPanel": [("u", [.control, .command])],
     "findAndReplace": [("f", [.option, .command])],
     "jumpToSelection": [("j", [.command])],
     "focusNextPane": [("]", [.control, .shift]), ("}", [.control])],

@@ -276,6 +276,7 @@ enum MainMenu {
       cmd(.togglePin, arg: "tile").hiddenWhenDisabled(),
       cmd(.togglePinnedRow),
       cmd(.toggleAssistantPanel),
+      cmd(.toggleUpdatesPanel),
       cmd(.duplicateTab),
       cmd(.newGroupWithTabs),
       hidden(.closeTabGroup),

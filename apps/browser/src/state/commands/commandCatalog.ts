@@ -79,6 +79,7 @@ export const COMMANDS = {
   useSelectionForFind: { title: "Use Selection for Find", keys: ["⌥⌘E"], ...pageInLittleArdia },
   // Personal fork: one key for the Assistant plugin's side panel (plugins-ard/assistant). It does nothing while that plugin is off.
   toggleAssistantPanel: { title: "Toggle Assistant", symbol: "sparkles", keys: ["⌘E"], ...windowOffInLittleArdia },
+  toggleUpdatesPanel: { title: "Toggle Update Ard", symbol: "wand.and.stars", keys: ["⌃⌘U"], ...windowOffInLittleArdia },
   findAndReplace: { title: "Find and Replace…", keys: ["⌥⌘F"], ...pageInLittleArdia },
   jumpToSelection: { title: "Jump to Selection", keys: ["⌘J"], ...pageInLittleArdia },
   focusNextPane: { title: "Focus Next Split Pane", keys: ["⌃⇧]", "⌃}"], ...offInLittleArdia },

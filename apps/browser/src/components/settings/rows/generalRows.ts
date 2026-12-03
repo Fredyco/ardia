@@ -126,21 +126,9 @@ export const generalRows = {
     {
       section: "Updates",
       rows: {
-        autoUpdate: {
-          title: "Install updates automatically",
-          explained: true,
-          description: "Installs updates on the next restart.",
-          keywords: ["update", "install", "sparkle", "check for updates automatically", "automatic updates"],
-        },
-        updateChannel: {
-          title: "Update channel",
-          explained: true,
-          description: "Nightly gets fixes first.",
-          keywords: ["nightly", "stable", "beta"],
-        },
         version: {
           title: "Version",
-          keywords: ["version", "update", "about", "check for updates now", "engine", "ardiacore", "chromium", "drm", "netflix", "disney", "github", "open source", "gpl", "license", "source code", "credits", "legal", "licenses", "check for updates", "chromium version", "widevine"],
+          keywords: ["version", "update", "update ard", "wish", "install", "about", "check for updates now", "engine", "ardiacore", "chromium", "drm", "netflix", "disney", "github", "open source", "gpl", "license", "source code", "credits", "legal", "licenses", "check for updates", "chromium version", "widevine"],
         },
       },
     },

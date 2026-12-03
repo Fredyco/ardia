@@ -98,6 +98,9 @@ export function runSidebarCommand(command: BrowserCommand, arg: string | null, w
     case "toggleUpdatesPanel":
       togglePanel(windowId, UPDATES_PLUGIN, UPDATES_PANEL);
       return true;
+    case "openUpdatesPanel":
+      openPluginPanel(windowId, UPDATES_PLUGIN, UPDATES_PANEL);
+      return true;
     case "returnToPinnedUrl":
       if (tabId) s.returnToPinnedUrl(tabId);
       return true;

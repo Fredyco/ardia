@@ -36,6 +36,7 @@ export type BrowserCommand =
   | "useSelectionForFind"
   | "toggleAssistantPanel"
   | "toggleUpdatesPanel"
+  | "openUpdatesPanel"
   | "findAndReplace"
   | "jumpToSelection"
   | "focusNextPane"

@@ -39,6 +39,7 @@ enum CommandTable {
     case useSelectionForFind
     case toggleAssistantPanel
     case toggleUpdatesPanel
+    case openUpdatesPanel
     case findAndReplace
     case jumpToSelection
     case focusNextPane
@@ -172,6 +173,7 @@ enum CommandTable {
     "useSelectionForFind": "Use Selection for Find",
     "toggleAssistantPanel": "Toggle Assistant",
     "toggleUpdatesPanel": "Toggle Update Ard",
+    "openUpdatesPanel": "Check for Updates…",
     "findAndReplace": "Find and Replace…",
     "jumpToSelection": "Jump to Selection",
     "focusNextPane": "Focus Next Split Pane",

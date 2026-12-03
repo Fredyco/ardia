@@ -71,6 +71,7 @@ export const AUTOMATION: Readonly<Record<BrowserCommand, AutomationDecision>> = 
   togglePinnedRow: "run",
   toggleAssistantPanel: "run",
   toggleUpdatesPanel: "run",
+  openUpdatesPanel: "run",
   duplicateTab: "run",
   moveTabToProfile: "needsArgument",
   moveTabToWindow: "needsArgument",

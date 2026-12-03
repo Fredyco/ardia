@@ -357,9 +357,7 @@ enum MainMenu {
   }
 
   private static func updatesItem() -> NSMenuItem {
-    let item = NSMenuItem(title: "Check for Updates…", action: #selector(AppUpdater.checkForUpdates(_:)), keyEquivalent: "")
-    item.target = AppUpdater.shared
-    return item
+    CommandItem(.openUpdatesPanel)
   }
 
   private static func videoTourItem() -> NSMenuItem {

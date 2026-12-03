@@ -77,9 +77,7 @@ const TOP = [
   ["auto hide toolbar", ["tabs.hideToolbarWhileScrolling"]],
   ["shrink", ["tabs.hideToolbarWhileScrolling"]],
   ["⌘z", ["shortcuts.undoReopensClosedTab"]],
-  ["update", ["general.updateChannel", "general.autoUpdate"]],
-  ["nightly", ["general.updateChannel"]],
-  ["channel", ["general.updateChannel"]],
+  ["update", ["general.version"]],
   ["sync", ["general.sync"]],
   ["extensions", ["profiles.extensions"]],
   ["font", ["advanced.chromeSettings"]],
@@ -204,7 +202,7 @@ test("a lower-tier named row in the same section does not suppress a higher-tier
   const hits = search(SETTINGS_INDEX, "switch tabs");
   assert.equal(hits[0]?.entry.id, "appearance.ctrlTab");
   assert.ok(hits[0].tier > (hits.find((h) => h.entry.id === "appearance.afterClosingTab")?.tier ?? -1));
-  assert.equal(first("check for updates"), "general.autoUpdate");
+  assert.equal(first("check for updates"), "general.version");
   assert.equal(first("corner radius"), "appearance.tabCornerRadius");
 });
 
@@ -349,7 +347,7 @@ test("a row its pane doesn't draw is left out of search, by the same rule the pa
   assert.ok(unshown({}, { top: false }).has("appearance.windowButtons"), "the Mac and Windows have no choice of window buttons");
 });
 
-const SHOWN_BY_LOADED_DATA = ["UpdatesSection.tsx: general.autoUpdate", "UpdatesSection.tsx: general.updateChannel"];
+const SHOWN_BY_LOADED_DATA = [];
 
 test("panes leave showing and hiding an anchored row to the row's own rule", () => {
   const dir = new URL("./panes/", import.meta.url);

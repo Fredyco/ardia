@@ -173,25 +173,17 @@ function resultText(lines: AgentLine[]): string {
   return `Tugas: ${task.slice(0, 1200)}\nHasil: ${result.slice(0, 1500)}`;
 }
 
-async function rate(lines: AgentLine[], ok: boolean) {
-  if (rating) return;
-  if (ok) {
-    ratedLines = lines;
-    change({});
-    return;
-  }
-  const reason = (await ardia.ui.inputBox({
-    title: "Why wasn't it OK?",
-    message: "Your reason goes to the Update Ard list, with the task and its result.",
-    placeholder: "What went wrong, or what it should have done",
-    confirmTitle: "Send to Update Ard",
-  }).catch(() => undefined))?.trim();
-  if (!reason) return;
+let asking: AgentLine[] | null = null;
+
+async function sendReason(lines: AgentLine[], raw: string) {
+  const reason = raw.trim();
+  if (!reason || rating) return;
   rating = true;
   change({});
   try {
-    await ardia.tools.call("ard-updates", "add-wish", { text: `Agent Ard (⌘E) hasilnya kurang oke.\n${resultText(lines)}\nAlasan: ${reason.slice(0, 1200)}` });
+    await ardia.tools.call("ard-updates", "add-wish", { text: `Agent Ard (⌘E) hasilnya kurang oke.\n${resultText(lines)}\nAlasan: ${reason.slice(0, 2000)}` });
     ratedLines = lines;
+    asking = null;
     void ardia.ui.toast("Sent to Update Ard", undefined, { icon: "wand.and.stars" });
   } catch (error) {
     void ardia.ui.toast("Couldn't send to Update Ard", error instanceof Error ? error.message : String(error), { tone: "destructive" });
@@ -201,13 +193,35 @@ async function rate(lines: AgentLine[], ok: boolean) {
   }
 }
 
+let reasonDraft = "";
+
 function Rating({ lines }: { lines: AgentLine[] }) {
   if (ratedLines === lines) return <Text size="caption" tone="tertiary">Thanks for rating this result.</Text>;
+  if (asking === lines) {
+    return (
+      <Box gap="s">
+        <Text size="small" tone="secondary">Why wasn't it OK? It goes to the Update Ard list with the task and its result.</Text>
+        <WebView
+          src="page/reason.html"
+          height={96}
+          onMessage={(message) => {
+            const m = (message && typeof message === "object" ? message : {}) as { draft?: unknown; submit?: unknown };
+            if (typeof m.draft === "string") reasonDraft = m.draft;
+            if (typeof m.submit === "string") void sendReason(lines, m.submit);
+          }}
+        />
+        <Box direction="row" gap="s">
+          <Button title="Send to Update Ard" icon="wand.and.stars" variant="secondary" disabled={rating} loading={rating} onPress={() => void sendReason(lines, reasonDraft)} />
+          <Button title="Cancel" variant="plain" disabled={rating} onPress={() => { asking = null; reasonDraft = ""; change({}); }} />
+        </Box>
+      </Box>
+    );
+  }
   return (
     <Box direction="row" align="center" gap="s" wrap>
       <Text size="small" tone="secondary">Was this result OK?</Text>
-      <Button title="OK" icon="hand.thumbsup" variant="secondary" disabled={rating} onPress={() => void rate(lines, true)} />
-      <Button title="Not OK" icon="hand.thumbsdown" variant="secondary" disabled={rating} loading={rating} onPress={() => void rate(lines, false)} />
+      <Button title="OK" icon="hand.thumbsup" variant="secondary" onPress={() => { ratedLines = lines; change({}); }} />
+      <Button title="Not OK" icon="hand.thumbsdown" variant="secondary" onPress={() => { asking = lines; reasonDraft = ""; change({}); }} />
     </Box>
   );
 }

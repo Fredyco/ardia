@@ -2,11 +2,11 @@
   "manifest": 2,
   "name": "ard-assistant",
   "title": "Assistant",
-  "description": "A chat panel beside the page that answers through your own model proxy, can read the page you are on, and can carry out a task in that tab after you allow it.",
-  "version": "0.2.0",
+  "description": "A chat panel beside the page that answers through your own model proxy, can read the page you are on, and can carry out a task in that tab and open new tabs after you allow it.",
+  "version": "0.3.0",
   "icon": "sparkles",
   "main": "dist/index.js",
-  "permissions": { "tabs": "read", "activePage": true, "pageControl": true, "secrets": true, "network": ["PROXY_HOST", "127.0.0.1"] },
+  "permissions": { "tabs": "write", "activePage": true, "pageControl": true, "secrets": true, "network": ["PROXY_HOST", "127.0.0.1"] },
   "contributes": {
     "commands": [
       { "name": "open", "title": "Open Assistant", "icon": "sparkles", "keywords": ["ai", "chat", "ask", "claude"] },

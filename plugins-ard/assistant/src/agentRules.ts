@@ -7,11 +7,14 @@ export type AgentAction =
   | { action: "key"; key: PageKey }
   | { action: "scroll"; dir: "up" | "down" }
   | { action: "navigate"; url: string }
+  | { action: "open_tabs"; urls: string[] }
   | { action: "back" }
   | { action: "wait"; ms: number }
   | { action: "upload"; ref: string; files: string[] }
   | { action: "done"; answer: string }
   | { action: "ask"; question: string };
+
+export const MAX_OPEN_TABS = 10;
 
 const KEYS: readonly PageKey[] = ["Enter", "Escape", "Tab", "Backspace", "Delete", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown", "Home", "End", "Space"];
 
@@ -26,6 +29,7 @@ Actions:
 {"action":"key","key":"Enter"}                          press a key: Enter, Escape, Tab, Backspace, Delete, ArrowDown, ArrowUp, ArrowLeft, ArrowRight, PageDown, PageUp, Home, End, Space
 {"action":"scroll","dir":"down"}                        scroll one screen down or up to see more elements
 {"action":"navigate","url":"https://..."}               open an address in this tab
+{"action":"open_tabs","urls":["https://..."]}          open up to 10 addresses in new background tabs; you keep working in this tab
 {"action":"back"}                                       go back one page
 {"action":"wait","ms":1500}                             wait for the page to finish something
 {"action":"upload","ref":"e12","files":["f1"]}          put files the user attached into the upload button or choose-file field e12
@@ -39,6 +43,7 @@ Rules:
 - Never type passwords, card numbers or one-time codes. Fields marked "the user fills this" are off limits: use "ask" so the user fills them.
 - Do not buy, pay, send, post or delete anything unless the task says so explicitly.
 - To upload, use "upload" on the page's upload button or choose-file field with ids from "Files the user attached". Never just click an upload button: the file dialog would wait for the user. With no attached file that fits, use "ask" so the user attaches it with the Attach button.
+- When the user wants pages opened in new tabs, use "open_tabs": collect the addresses first, then open them. Never say you cannot open tabs.
 - If the same action fails twice, try another way or use "ask".
 - Write "thought", "answer" and "question" in the language of the user's task.`;
 
@@ -111,6 +116,12 @@ export function parseAction(reply: string): { thought: string; act: AgentAction 
     case "navigate": {
       const url = str(o.url, 2000)?.trim();
       if (url) act = { action: "navigate", url };
+      break;
+    }
+    case "open_tabs": {
+      const given = Array.isArray(o.urls) ? o.urls : typeof o.urls === "string" ? [o.urls] : typeof o.url === "string" ? [o.url] : [];
+      const urls = given.filter((u): u is string => typeof u === "string" && u.trim().length > 0 && u.length <= 2000).map((u) => u.trim()).slice(0, MAX_OPEN_TABS);
+      if (urls.length) act = { action: "open_tabs", urls };
       break;
     }
     case "back":
@@ -238,6 +249,8 @@ export function describe(act: AgentAction, snap: PageSnapshot | null, fileName: 
       return `Scroll ${act.dir}`;
     case "navigate":
       return `Open ${act.url.slice(0, 80)}`;
+    case "open_tabs":
+      return `Open ${act.urls.length} new ${act.urls.length === 1 ? "tab" : "tabs"}`;
     case "back":
       return "Go back";
     case "wait":

@@ -13,7 +13,7 @@ export type AgentLine =
 export type AttachedFile = { id: string; name: string };
 export type AgentState = { lines: AgentLine[]; running: boolean; asking: boolean; confirming: boolean; files: AttachedFile[]; attaching: boolean };
 
-export const MAX_STEPS = 30;
+export const MAX_STEPS = 60;
 const MAX_BAD_REPLIES = 3;
 const MAX_REPEATS = 3;
 const REPLY_TOKENS = 700;
@@ -152,6 +152,15 @@ async function checkRules(id: number, act: AgentAction, snap: PageSnapshot, allo
     allowed.add(goal.site);
     act.url = goal.url;
   }
+  if (act.action === "open_tabs") {
+    const goals = act.urls.map((url) => navTarget(url, allowed));
+    if (goals.some((g) => !g)) return { go: false, told: "One of those addresses cannot be opened (only http and https addresses without a user name or password)." };
+    const sure = goals.filter((g): g is NonNullable<typeof g> => g !== null);
+    const newSites = [...new Set(sure.filter((g) => g.ask).map((g) => g.site))];
+    if (newSites.length && !(await askUser(id, `Open ${sure.length} new ${sure.length === 1 ? "tab" : "tabs"} on ${newSites.join(", ")}?`))) return refused;
+    for (const g of sure) allowed.add(g.site);
+    act.urls = sure.map((g) => g.url);
+  }
   return { go: true };
 }
 
@@ -257,6 +266,17 @@ export async function runAgent(input: string, windowId: string | undefined) {
       if (!check.go) {
         last = check.told;
         updateLast("step", { outcome: "Skipped" });
+        continue;
+      }
+      if (act.action === "open_tabs") {
+        try {
+          const opened = await ardia.tabs.open(act.urls);
+          last = opened.ok ? `Opened ${opened.tabs.length} new background tabs. You are still in the same tab.` : "The tabs could not be opened.";
+          if (!opened.ok) updateLast("step", { outcome: "Not opened" });
+        } catch (error) {
+          last = `That did not work: ${errorText(error).slice(0, 200)}`;
+          updateLast("step", { outcome: errorText(error).slice(0, 200) });
+        }
         continue;
       }
       const request = pageAct(tabId, act);

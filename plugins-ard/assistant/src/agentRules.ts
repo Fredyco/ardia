@@ -49,6 +49,7 @@ Rules:
 - When the task needs another page, open it with "open_tabs" or pick it from the tab list, then use "switch_tab" to read or work in it. You can switch back the same way.
 - When the task points at an earlier result ("this", "it", "the list"), use the earlier tasks you are given instead of asking what it is.
 - If the same action fails twice, try another way or use "ask".
+- Write "answer" in Markdown: lists as "- " or "1. " lines, code and text the user will paste somewhere in a fenced code block.
 - Write "thought", "answer" and "question" in the language of the user's task.`;
 
 const RISKY = /\b(pay|buy|purchase|order now|place order|checkout|check out|subscribe|donate|transfer|send|submit|post|publish|tweet|reply|delete|remove|erase|unsubscribe|cancel (subscription|order|plan)|confirm|sign out|log ?out|deactivate|bayar|beli|pesan sekarang|langganan|kirim|hapus|unggah|posting|konfirmasi|keluar|batalkan)\b/i;

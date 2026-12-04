@@ -1,4 +1,4 @@
-import { ardia, definePlugin, Box, Button, EmptyState, Form, Markdown, Text, WebView, useEffect, useState, type ViewProps } from "@ardia/plugin-sdk";
+import { ardia, definePlugin, Action, Box, Button, EmptyState, Form, Markdown, Text, WebView, useEffect, useState, type ViewProps } from "@ardia/plugin-sdk";
 import { agentState, answerConfirm, attachFiles, clearAgent, clearHistory, removeFiles, runAgent, stopAgent, watchAgent, type AgentLine, type AgentState, type Finished } from "./agent";
 import { ask, type Page, type Picture, type Turn } from "./model";
 
@@ -47,6 +47,17 @@ async function send(question: string, withPage: boolean, images: Picture[] = [])
 
 const newChat = () => change({ turns: [], busy: false, round: chat.round + 1 });
 
+function Answer({ text }: { text: string }) {
+  return (
+    <Box gap="xs">
+      <Markdown markdown={text} />
+      <Box direction="row">
+        <Action.CopyToClipboard title="Copy" content={text} onCopy={() => void ardia.ui.toast("Copied as Markdown", undefined, { icon: "doc.on.doc" })} />
+      </Box>
+    </Box>
+  );
+}
+
 const imagesLabel = (count: number) => (count === 1 ? "1 image" : `${count} images`);
 
 function Bubble({ turn }: { turn: Shown }) {
@@ -62,7 +73,7 @@ function Bubble({ turn }: { turn: Shown }) {
     );
   }
   if (turn.failed) return <Text tone="destructive" selectable>{turn.content}</Text>;
-  return <Markdown markdown={turn.content} />;
+  return <Answer text={turn.content} />;
 }
 
 function useAgent(): AgentState {
@@ -105,7 +116,7 @@ function AgentRow({ line, waiting }: { line: AgentLine; waiting: boolean }) {
         </Box>
       );
     case "answer":
-      return <Markdown markdown={line.text} />;
+      return <Answer text={line.text} />;
     case "question":
       return (
         <Box gap="xs">
@@ -280,7 +291,7 @@ function History({ history }: { history: Finished[] }) {
       {[...history].reverse().map((h) => (
         <Box key={`${h.at}`} gap="xs">
           <Text size="small" weight="medium" lines={3} selectable>{h.task}</Text>
-          <Markdown markdown={h.result} />
+          <Answer text={h.result} />
           <Text size="caption" tone="tertiary">{whenText(h.at)}</Text>
         </Box>
       ))}

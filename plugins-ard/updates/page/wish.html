@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; }
+  textarea {
+    box-sizing: border-box; width: 100%; height: 100%; resize: none; outline: none;
+    padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--ardia-field-border, rgba(127,127,127,.35));
+    background: var(--ardia-field, Field); color: var(--ardia-text, FieldText);
+    font: 13px/1.45 -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  textarea::placeholder { color: var(--ardia-text-tertiary, GrayText); }
+</style>
+</head>
+<body>
+<textarea id="box" autofocus></textarea>
+<script>
+  const box = document.getElementById("box");
+  box.placeholder = "Apa yang mau ditambah atau diubah di Ard? (Enter menambah, Shift+Enter baris baru)";
+  const send = (value) => window.ardia && window.ardia.send(value);
+  let timer = 0;
+  box.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => send({ draft: box.value.slice(0, 4000) }), 120);
+  });
+  box.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      const text = box.value.trim();
+      if (!text) return;
+      clearTimeout(timer);
+      send({ submit: text.slice(0, 4000) });
+      box.value = "";
+    }
+  });
+  setTimeout(() => box.focus(), 50);
+</script>
+</body>
+</html>

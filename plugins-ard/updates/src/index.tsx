@@ -1,4 +1,4 @@
-import { ardia, definePlugin, Badge, Box, Button, Divider, EmptyState, Form, Text, useEffect, useState, type ViewProps } from "@ardia/plugin-sdk";
+import { ardia, definePlugin, Badge, Box, Button, Divider, EmptyState, Text, WebView, useEffect, useState, type ViewProps } from "@ardia/plugin-sdk";
 
 const HELPER = "http://127.0.0.1:8320";
 const TOKEN = "__ARD_WISH_TOKEN__";
@@ -20,6 +20,15 @@ let current: State | null = null;
 let error = "";
 let busy = false;
 let round = 0;
+let draft = "";
+
+async function add(raw: string) {
+  const text = raw.trim();
+  draft = "";
+  if (!text) return;
+  round += 1;
+  await act("/wishes/add", { text });
+}
 const watchers = new Set<() => void>();
 const redrawAll = () => { for (const w of watchers) w(); };
 
@@ -110,17 +119,16 @@ function UpdatesPanel(_props: ViewProps) {
   return (
     <Box grow gap="s">
       <Box paddingX="s" gap="s">
-        <Form
-          submitTitle="Tambah"
-          onSubmit={async (values) => {
-            const text = String(values[key] ?? "").trim();
-            if (!text) return;
-            round += 1;
-            await act("/wishes/add", { text });
+        <WebView
+          key={key}
+          src="page/wish.html"
+          height={88}
+          onMessage={(message) => {
+            const m = (message && typeof message === "object" ? message : {}) as { draft?: unknown; submit?: unknown };
+            if (typeof m.draft === "string") draft = m.draft;
+            if (typeof m.submit === "string") void add(m.submit);
           }}
-        >
-          <Form.TextField id={key} placeholder="Apa yang mau ditambah atau diubah di Ard?" autoFocus />
-        </Form>
+        />
         {error ? <Text size="caption" tone="destructive">{error}</Text> : null}
         {s?.installError ? <Text size="caption" tone="destructive">{s.installError}</Text> : null}
         {line ? (
@@ -130,6 +138,7 @@ function UpdatesPanel(_props: ViewProps) {
           </Box>
         ) : null}
         <Box direction="row" gap="s">
+          <Button title="Tambah" icon="plus" variant="secondary" disabled={busy} onPress={() => void add(draft)} />
           <Button title={waiting ? `Kerjakan (${waiting})` : "Kerjakan"} icon="hammer" variant="primary" disabled={!waiting || running || busy} loading={busy} onPress={() => start(waiting)} />
           {s?.update ? <Button title="Pasang versi baru" icon="arrow.down.circle" variant="secondary" disabled={busy || Boolean(s.installing)} onPress={install} /> : null}
           <Button title="Muat ulang" icon="arrow.clockwise" variant="plain" onPress={() => void call("/state")} />

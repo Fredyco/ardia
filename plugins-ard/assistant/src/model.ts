@@ -1,4 +1,4 @@
-import { ardia } from "@ardia/plugin-sdk";
+import { ardia, PluginError } from "@ardia/plugin-sdk";
 
 export type Picture = { mediaType: string; data: string };
 export type Turn = { role: "user" | "assistant"; content: string; images?: Picture[] };
@@ -18,6 +18,34 @@ function openaiContent(t: Turn) {
 const PAGE_CHARS = 60_000;
 const HISTORY_TURNS = 16;
 const MAX_TOKENS = 2000;
+const BODY_BYTES = 500 * 1024;
+const OWN_ENDPOINT_WAIT_MS = 280_000;
+const WAIT_MS = 60_000;
+
+function utf8Bytes(text: string): number {
+  let bytes = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    bytes += c < 0x80 ? 1 : c < 0x800 || (c >= 0xd800 && c <= 0xdfff) ? 2 : 3;
+  }
+  return bytes;
+}
+
+function fitted(messages: Turn[], bodyOf: (turns: Turn[]) => string): string {
+  let turns = messages;
+  let body = bodyOf(turns);
+  if (utf8Bytes(body) <= BODY_BYTES) return body;
+  const last = turns.length - 1;
+  turns = turns.map((t, i) => (i === last || !t.images ? t : { ...t, content: t.content || "(an image left out)", images: undefined }));
+  body = bodyOf(turns);
+  while (utf8Bytes(body) > BODY_BYTES && turns.length > 1) {
+    turns = turns.slice(1);
+    while (turns.length > 1 && turns[0]?.role !== "user") turns = turns.slice(1);
+    body = bodyOf(turns);
+  }
+  if (utf8Bytes(body) > BODY_BYTES) throw new Error("This message is too large to send. Remove an image, or turn off “Using this page”.");
+  return body;
+}
 
 /** The base address with exactly one version segment: "http://host:1234" and "http://host:1234/v1/" both work. */
 export function apiBase(baseUrl: string): string {
@@ -78,16 +106,20 @@ export async function chat(system: string, messages: Turn[], maxTokens: number):
   let body: string;
   if (style === "openai") {
     url = `${apiBase(baseUrl)}/chat/completions`;
-    body = JSON.stringify({ model, max_tokens: maxTokens, messages: [{ role: "system", content: system }, ...messages.map((t) => ({ role: t.role, content: openaiContent(t) }))] });
+    body = fitted(messages, (turns) => JSON.stringify({ model, max_tokens: maxTokens, messages: [{ role: "system", content: system }, ...turns.map((t) => ({ role: t.role, content: openaiContent(t) }))] }));
   } else {
     url = `${apiBase(baseUrl)}/messages`;
     headers["anthropic-version"] = "2023-06-01";
     if (key) headers["x-api-key"] = key;
-    body = JSON.stringify({ model, max_tokens: maxTokens, system, messages: messages.map((t) => ({ role: t.role, content: anthropicContent(t) })) });
+    body = fitted(messages, (turns) => JSON.stringify({ model, max_tokens: maxTokens, system, messages: turns.map((t) => ({ role: t.role, content: anthropicContent(t) })) }));
   }
-  // Only an own endpoint (plain http on a private address) may wait longer than a minute.
-  const timeoutMs = /^http:/i.test(url) ? 280_000 : 60_000;
-  const response = await ardia.net.fetch({ url, method: "POST", headers, body, timeoutMs });
+  const send = (timeoutMs: number) => ardia.net.fetch({ url, method: "POST", headers, body, timeoutMs });
+  const response = /^http:/i.test(url)
+    ? await send(OWN_ENDPOINT_WAIT_MS).catch((error: unknown) => {
+        if (error instanceof PluginError && error.code === "bad_request" && /timeoutMs/.test(error.message)) return send(WAIT_MS);
+        throw error;
+      })
+    : await send(WAIT_MS);
   let json: unknown = null;
   try {
     json = response.json();

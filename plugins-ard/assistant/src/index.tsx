@@ -163,6 +163,55 @@ function startTask(task: string, windowId: string | undefined) {
   void runAgent(task, windowId);
 }
 
+let ratedLines: AgentLine[] | null = null;
+let rating = false;
+
+function resultText(lines: AgentLine[]): string {
+  const task = lines.filter((l) => l.kind === "task").map((l) => l.text).join(" / ");
+  const last = [...lines].reverse().find((l) => l.kind === "answer" || l.kind === "question" || l.kind === "error");
+  const result = last && "text" in last ? last.text : "";
+  return `Tugas: ${task.slice(0, 1200)}\nHasil: ${result.slice(0, 1500)}`;
+}
+
+async function rate(lines: AgentLine[], ok: boolean) {
+  if (rating) return;
+  if (ok) {
+    ratedLines = lines;
+    change({});
+    return;
+  }
+  const reason = (await ardia.ui.inputBox({
+    title: "Why wasn't it OK?",
+    message: "Your reason goes to the Update Ard list, with the task and its result.",
+    placeholder: "What went wrong, or what it should have done",
+    confirmTitle: "Send to Update Ard",
+  }).catch(() => undefined))?.trim();
+  if (!reason) return;
+  rating = true;
+  change({});
+  try {
+    await ardia.tools.call("ard-updates", "add-wish", { text: `Agent Ard (⌘E) hasilnya kurang oke.\n${resultText(lines)}\nAlasan: ${reason.slice(0, 1200)}` });
+    ratedLines = lines;
+    void ardia.ui.toast("Sent to Update Ard", undefined, { icon: "wand.and.stars" });
+  } catch (error) {
+    void ardia.ui.toast("Couldn't send to Update Ard", error instanceof Error ? error.message : String(error), { tone: "destructive" });
+  } finally {
+    rating = false;
+    change({});
+  }
+}
+
+function Rating({ lines }: { lines: AgentLine[] }) {
+  if (ratedLines === lines) return <Text size="caption" tone="tertiary">Thanks for rating this result.</Text>;
+  return (
+    <Box direction="row" align="center" gap="s" wrap>
+      <Text size="small" tone="secondary">Was this result OK?</Text>
+      <Button title="OK" icon="hand.thumbsup" variant="secondary" disabled={rating} onPress={() => void rate(lines, true)} />
+      <Button title="Not OK" icon="hand.thumbsdown" variant="secondary" disabled={rating} loading={rating} onPress={() => void rate(lines, false)} />
+    </Box>
+  );
+}
+
 function AgentPane({ windowId }: { windowId: string | undefined }) {
   const agent = useAgent();
   const waitingIndex = agent.confirming ? agent.lines.map((l) => l.kind).lastIndexOf("confirm") : -1;
@@ -175,6 +224,7 @@ function AgentPane({ windowId }: { windowId: string | undefined }) {
           agent.lines.map((line, index) => <AgentRow key={`${index}`} line={line} waiting={index === waitingIndex} />)
         )}
         {agent.running && !agent.confirming ? <Text size="small" tone="tertiary">Working…</Text> : null}
+        {!agent.running && agent.lines.some((l) => l.kind === "task") ? <Rating lines={agent.lines} /> : null}
       </Box>
       <Box direction="row" gap="s" paddingX="s" wrap>
         {agent.running ? <Button title="Stop" icon="stop.fill" tone="destructive" variant="secondary" onPress={stopAgent} /> : null}

@@ -169,5 +169,15 @@ function UpdatesPanel(_props: ViewProps) {
 
 void definePlugin({
   commands: { open: () => ardia.panels.open("updates") },
+  tools: {
+    "add-wish": async (input: unknown) => {
+      const raw = input && typeof input === "object" ? (input as { text?: unknown }).text : undefined;
+      const text = typeof raw === "string" ? raw.trim().slice(0, 4000) : "";
+      if (!text) throw new Error("Keinginannya kosong.");
+      await call("/wishes/add", { text });
+      if (error) throw new Error(error);
+      return { ok: true };
+    },
+  },
   views: { updates: UpdatesPanel },
 });

@@ -11,6 +11,7 @@
     "commands": [
       { "name": "open", "title": "Update Ard", "icon": "wand.and.stars", "keywords": ["update", "wish", "fitur", "keinginan", "perbarui"] }
     ],
+    "tools": [{ "name": "add-wish", "title": "Add a wish", "description": "Adds a change to the Update Ard list.", "timeout": 60 }],
     "toolbar": [{ "id": "updates", "title": "Update Ard", "icon": "wand.and.stars", "command": "open" }],
     "panels": [{ "id": "updates", "title": "Update Ard", "icon": "wand.and.stars", "mode": "sidecar", "view": "updates", "retainContext": true }]
   }

@@ -6,7 +6,7 @@
   "version": "0.2.0",
   "icon": "sparkles",
   "main": "dist/index.js",
-  "permissions": { "tabs": "read", "activePage": true, "pageControl": true, "secrets": true, "network": ["PROXY_HOST"] },
+  "permissions": { "tabs": "read", "activePage": true, "pageControl": true, "secrets": true, "network": ["PROXY_HOST", "127.0.0.1"] },
   "contributes": {
     "commands": [
       { "name": "open", "title": "Open Assistant", "icon": "sparkles", "keywords": ["ai", "chat", "ask", "claude"] },

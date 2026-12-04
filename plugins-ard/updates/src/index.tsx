@@ -1,6 +1,6 @@
 import { ardia, definePlugin, Badge, Box, Button, Divider, EmptyState, Text, WebView, useEffect, useState, type ViewProps } from "@ardia/plugin-sdk";
 
-const HELPER = "http://127.0.0.1:8320";
+const HELPER = "http://__ARD_WISH_HOST__";
 const TOKEN = "__ARD_WISH_TOKEN__";
 
 type Wish = { id: string; text: string; status: "waiting" | "working" | "done" | "failed"; note?: string; addedAt: number };

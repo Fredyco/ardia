@@ -1,6 +1,19 @@
 import { ardia } from "@ardia/plugin-sdk";
 
-export type Turn = { role: "user" | "assistant"; content: string };
+export type Picture = { mediaType: string; data: string };
+export type Turn = { role: "user" | "assistant"; content: string; images?: Picture[] };
+
+function anthropicContent(t: Turn) {
+  if (!t.images?.length) return t.content;
+  const pictures = t.images.map((i) => ({ type: "image", source: { type: "base64", media_type: i.mediaType, data: i.data } }));
+  return t.content ? [...pictures, { type: "text", text: t.content }] : pictures;
+}
+
+function openaiContent(t: Turn) {
+  if (!t.images?.length) return t.content;
+  const pictures = t.images.map((i) => ({ type: "image_url", image_url: { url: `data:${i.mediaType};base64,${i.data}` } }));
+  return t.content ? [...pictures, { type: "text", text: t.content }] : pictures;
+}
 
 const PAGE_CHARS = 60_000;
 const HISTORY_TURNS = 16;
@@ -59,19 +72,18 @@ export async function chat(system: string, messages: Turn[], maxTokens: number):
   const style = ardia.settings.get<string>("style", "anthropic");
   const model = ardia.settings.get<string>("model", "claude-opus").trim() || "claude-opus";
   const key = (await ardia.secrets.get("apiKey").catch(() => undefined)) ?? "";
-  const turns = messages.map((t) => ({ role: t.role, content: t.content }));
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (key) headers.authorization = `Bearer ${key}`;
   let url: string;
   let body: string;
   if (style === "openai") {
     url = `${apiBase(baseUrl)}/chat/completions`;
-    body = JSON.stringify({ model, max_tokens: maxTokens, messages: [{ role: "system", content: system }, ...turns] });
+    body = JSON.stringify({ model, max_tokens: maxTokens, messages: [{ role: "system", content: system }, ...messages.map((t) => ({ role: t.role, content: openaiContent(t) }))] });
   } else {
     url = `${apiBase(baseUrl)}/messages`;
     headers["anthropic-version"] = "2023-06-01";
     if (key) headers["x-api-key"] = key;
-    body = JSON.stringify({ model, max_tokens: maxTokens, system, messages: turns });
+    body = JSON.stringify({ model, max_tokens: maxTokens, system, messages: messages.map((t) => ({ role: t.role, content: anthropicContent(t) })) });
   }
   // Only an own endpoint (plain http on a private address) may wait longer than a minute.
   const timeoutMs = /^http:/i.test(url) ? 280_000 : 60_000;

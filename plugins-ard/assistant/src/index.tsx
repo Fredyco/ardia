@@ -1,6 +1,6 @@
 import { ardia, definePlugin, Box, Button, EmptyState, Form, Markdown, Text, WebView, useEffect, useState, type ViewProps } from "@ardia/plugin-sdk";
 import { agentState, answerConfirm, attachFiles, clearAgent, removeFiles, runAgent, stopAgent, watchAgent, type AgentLine, type AgentState } from "./agent";
-import { ask, type Page, type Turn } from "./model";
+import { ask, type Page, type Picture, type Turn } from "./model";
 
 type Shown = Turn & { failed?: boolean; about?: string };
 type Mode = "chat" | "agent";
@@ -30,12 +30,12 @@ async function readPage(): Promise<Page> {
   return { title: page.title ?? "", url: page.url ?? "", text: page.text, selection: page.selection ?? "" };
 }
 
-async function send(question: string, withPage: boolean) {
+async function send(question: string, withPage: boolean, images: Picture[] = []) {
   const text = question.trim();
-  if (!text || chat.busy) return;
+  if ((!text && !images.length) || chat.busy) return;
   // The page is read first, while this press still counts as the user's own action on that tab.
   const page = withPage ? await readPage() : null;
-  const asked: Shown = { role: "user", content: text, about: page ? page.title || page.url : undefined };
+  const asked: Shown = { role: "user", content: text, ...(images.length ? { images } : {}), about: page ? page.title || page.url : undefined };
   change({ turns: [...chat.turns, asked], busy: true, round: chat.round + 1 });
   try {
     const answer = await ask(chat.turns.filter((t) => !t.failed), page);
@@ -47,12 +47,15 @@ async function send(question: string, withPage: boolean) {
 
 const newChat = () => change({ turns: [], busy: false, round: chat.round + 1 });
 
+const imagesLabel = (count: number) => (count === 1 ? "1 image" : `${count} images`);
+
 function Bubble({ turn }: { turn: Shown }) {
   if (turn.role === "user") {
     return (
       <Box align="end" gap="xs">
         <Box background="subtle" radius="m" paddingX="m" paddingY="s">
-          <Text selectable>{turn.content}</Text>
+          {turn.content ? <Text selectable>{turn.content}</Text> : null}
+          {turn.images?.length ? <Text size="caption" tone="secondary">{imagesLabel(turn.images.length)}</Text> : null}
         </Box>
         {turn.about ? <Text size="caption" tone="tertiary" lines={1}>{`with: ${turn.about}`}</Text> : null}
       </Box>
@@ -75,6 +78,7 @@ function AgentRow({ line, waiting }: { line: AgentLine; waiting: boolean }) {
         <Box align="end">
           <Box background="subtle" radius="m" paddingX="m" paddingY="s">
             <Text selectable>{line.text}</Text>
+            {line.images ? <Text size="caption" tone="secondary">{imagesLabel(line.images)}</Text> : null}
           </Box>
         </Box>
       );
@@ -124,6 +128,10 @@ function ModeSwitch({ mode, disabled }: { mode: Mode; disabled: boolean }) {
 }
 
 let draft = "";
+let pictures: { id: string; picture: Picture }[] = [];
+const arriving = new Map<string, string[]>();
+const MAX_PICTURES = 4;
+const MAX_PICTURE_PARTS = 40;
 
 function draftOf(message: unknown): { draft?: string; submit?: string } {
   if (!message || typeof message !== "object") return {};
@@ -131,7 +139,40 @@ function draftOf(message: unknown): { draft?: string; submit?: string } {
   return { ...(typeof m.draft === "string" ? { draft: m.draft } : {}), ...(typeof m.submit === "string" ? { submit: m.submit } : {}) };
 }
 
-function InputBox({ round, placeholder, onSubmit }: { round: number; placeholder: string; onSubmit: (text: string) => void }) {
+function takePicturePart(message: unknown) {
+  if (!message || typeof message !== "object") return;
+  const m = message as Record<string, unknown>;
+  if (typeof m.removeImage === "string") {
+    const gone = m.removeImage;
+    pictures = pictures.filter((p) => p.id !== gone);
+    arriving.delete(gone);
+    return;
+  }
+  const part = m.image as Record<string, unknown> | undefined;
+  if (!part || typeof part !== "object") return;
+  const { id, index, count, mediaType, data } = part;
+  if (typeof id !== "string" || typeof index !== "number" || typeof count !== "number" || typeof data !== "string") return;
+  if (!/^image\/(jpeg|png|gif|webp)$/.test(String(mediaType)) || count < 1 || count > MAX_PICTURE_PARTS || index < 0 || index >= count) return;
+  if (pictures.length >= MAX_PICTURES || pictures.some((p) => p.id === id)) return;
+  const parts = arriving.get(id) ?? new Array<string>(count).fill("");
+  if (parts.length !== count) return;
+  parts[index] = data;
+  arriving.set(id, parts);
+  if (parts.every((p) => p)) {
+    arriving.delete(id);
+    pictures = [...pictures, { id, picture: { mediaType: String(mediaType), data: parts.join("") } }];
+  }
+}
+
+const takePictures = (): Picture[] => {
+  const taken = pictures.map((p) => p.picture);
+  pictures = [];
+  arriving.clear();
+  return taken;
+};
+
+function InputBox({ round, placeholder, onSubmit }: { round: number; placeholder: string; onSubmit: (text: string, images: Picture[]) => void }) {
+  useEffect(() => void takePictures(), [round, placeholder]);
   return (
     <Box paddingX="s">
       <WebView
@@ -139,11 +180,12 @@ function InputBox({ round, placeholder, onSubmit }: { round: number; placeholder
         src={placeholder.startsWith("Ask") ? "page/chat.html" : placeholder.startsWith("Your") ? "page/answer.html" : "page/task.html"}
         height={96}
         onMessage={(message) => {
+          takePicturePart(message);
           const got = draftOf(message);
           if (got.draft !== undefined) draft = got.draft;
           if (got.submit !== undefined) {
             draft = "";
-            onSubmit(got.submit);
+            onSubmit(got.submit, takePictures());
           }
         }}
       />
@@ -157,10 +199,10 @@ const takeDraft = () => {
   return text;
 };
 
-function startTask(task: string, windowId: string | undefined) {
-  if (!task.trim() || agentState().running) return;
+function startTask(task: string, windowId: string | undefined, images: Picture[]) {
+  if ((!task.trim() && !images.length) || agentState().running) return;
   change({ round: chat.round + 1 });
-  void runAgent(task, windowId);
+  void runAgent(task, windowId, images);
 }
 
 let ratedLines: AgentLine[] | null = null;
@@ -233,7 +275,7 @@ function AgentPane({ windowId }: { windowId: string | undefined }) {
     <Box grow gap="s">
       <Box scroll="end" gap="m" padding="s">
         {agent.lines.length === 0 ? (
-          <EmptyState icon="cursorarrow" title="Give the Assistant a task" description="It works in the tab you are on after you allow it, asks before risky clicks, uploads, sign-in pages and unknown sites, and never types into password, card or code fields. Attach files (⌘A in a folder picks all) to have it upload them to a form." />
+          <EmptyState icon="cursorarrow" title="Give the Assistant a task" description="It works in the tab you are on after you allow it, asks before risky clicks, uploads, sign-in pages and unknown sites, and never types into password, card or code fields. Attach files (⌘A in a folder picks all) to have it upload them to a form, or paste images into the box to show it what you mean." />
         ) : (
           agent.lines.map((line, index) => <AgentRow key={`${index}`} line={line} waiting={index === waitingIndex} />)
         )}
@@ -253,9 +295,9 @@ function AgentPane({ windowId }: { windowId: string | undefined }) {
           <Text size="caption" tone="secondary" lines={3}>{`Attached: ${agent.files.map((f) => f.name).join(", ")}`}</Text>
         </Box>
       ) : null}
-      <InputBox round={chat.round} placeholder={agent.asking ? "Your answer… (Enter runs, Shift+Enter for a new line)" : "What should it do in this tab? (Enter runs)"} onSubmit={(text) => startTask(text, windowId)} />
+      <InputBox round={chat.round} placeholder={agent.asking ? "Your answer… (Enter runs, Shift+Enter for a new line)" : "What should it do in this tab? (Enter runs)"} onSubmit={(text, images) => startTask(text, windowId, images)} />
       <Box direction="row" justify="end" paddingX="s">
-        <Button title="Run" variant="primary" disabled={agent.running} onPress={() => startTask(takeDraft(), windowId)} />
+        <Button title="Run" variant="primary" disabled={agent.running} onPress={() => startTask(takeDraft(), windowId, takePictures())} />
       </Box>
     </Box>
   );
@@ -278,7 +320,7 @@ function ChatPane({ state }: { state: Chat }) {
     <Box grow gap="s">
       <Box scroll="end" gap="l" padding="s">
         {state.turns.length === 0 ? (
-          <EmptyState icon="sparkles" title="Ask about this page" description="Answers come from your own proxy. The page you are on is sent along while “Use this page” is on." />
+          <EmptyState icon="sparkles" title="Ask about this page" description="Answers come from your own proxy. The page you are on is sent along while “Use this page” is on. Paste or drop images into the box to ask about them." />
         ) : (
           state.turns.map((turn, index) => <Bubble key={`${index}`} turn={turn} />)
         )}
@@ -289,10 +331,10 @@ function ChatPane({ state }: { state: Chat }) {
         <Button title="Key points" icon="list.bullet" variant="secondary" disabled={state.busy} onPress={() => send("List the key points of this page as short bullets.", true)} />
         <Button title="New chat" icon="square.and.pencil" variant="plain" disabled={state.busy || state.turns.length === 0} onPress={newChat} />
       </Box>
-      <InputBox round={state.round} placeholder="Ask anything… (Enter sends, Shift+Enter for a new line)" onSubmit={(text) => void send(text, state.usePage)} />
+      <InputBox round={state.round} placeholder="Ask anything… (Enter sends, Shift+Enter for a new line)" onSubmit={(text, images) => void send(text, state.usePage, images)} />
       <Box direction="row" align="center" justify="between" paddingX="s">
         <Button title={state.usePage ? "Using this page" : "Not using this page"} icon={state.usePage ? "checkmark.circle.fill" : "circle"} variant="plain" onPress={() => change({ usePage: !state.usePage })} />
-        <Button title="Send" variant="primary" disabled={state.busy} onPress={() => send(takeDraft(), state.usePage)} />
+        <Button title="Send" variant="primary" disabled={state.busy} onPress={() => send(takeDraft(), state.usePage, takePictures())} />
       </Box>
     </Box>
   );

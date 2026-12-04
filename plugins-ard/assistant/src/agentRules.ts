@@ -226,7 +226,7 @@ export function compact(messages: Turn[]): Turn[] {
   return messages.map((m, i) => {
     if (m.role !== "user" || i === lastUser) return m;
     const cut = m.content.indexOf("\nAddress: ");
-    return cut < 0 ? m : { role: "user", content: `${m.content.slice(0, cut)}\n(older page snapshot left out)` };
+    return cut < 0 ? m : { ...m, content: `${m.content.slice(0, cut)}\n(older page snapshot left out)` };
   });
 }
 

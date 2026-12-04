@@ -1,9 +1,9 @@
 import { ardia, PluginError, type PageAct, type PageActResult, type PageRef, type PageSnapshot } from "@ardia/plugin-sdk";
 import { AGENT_SYSTEM, compact, describe, formatSnapshot, hostsInText, navTarget, parseAction, quoted, riskyLabel, siteOfUrl, type AgentAction } from "./agentRules";
-import { chat, type Turn } from "./model";
+import { chat, type Picture, type Turn } from "./model";
 
 export type AgentLine =
-  | { kind: "task"; text: string }
+  | { kind: "task"; text: string; images?: number }
   | { kind: "step"; text: string; note?: string; outcome?: string }
   | { kind: "confirm"; question: string; answer?: "allowed" | "skipped" }
   | { kind: "answer"; text: string }
@@ -193,15 +193,16 @@ function told(result: PageActResult): string {
   return result.verified === false ? `${done} The field's new content could not be read back; check the snapshot.` : done;
 }
 
-export async function runAgent(input: string, windowId: string | undefined) {
-  const task = input.trim();
+export async function runAgent(input: string, windowId: string | undefined, images: Picture[] = []) {
+  const task = input.trim() || (images.length ? "Use the attached images." : "");
   if (!task || state.running) return;
   const id = ++runId;
   const live = () => id === runId;
   const wasAsking = state.asking;
   const continuing = memory !== null;
   if (!continuing) change({ lines: [] });
-  addLine({ kind: "task", text: task });
+  const taskLine: AgentLine = { kind: "task", text: task, ...(images.length ? { images: images.length } : {}) };
+  addLine(taskLine);
   change({ running: true, asking: false, confirming: false });
   const finish = (line: AgentLine, asking = false) => {
     if (!live()) return;
@@ -216,7 +217,7 @@ export async function runAgent(input: string, windowId: string | undefined) {
   }
   if (!tabId) return finish({ kind: "error", text: "There is no tab to work in." });
   const reuse = continuing && memory?.tabId === tabId ? memory : null;
-  if (continuing && !reuse) change({ lines: [{ kind: "task", text: task }] });
+  if (continuing && !reuse) change({ lines: [taskLine] });
   const messages: Turn[] = reuse?.messages ?? [];
   if (messages.length > MAX_KEPT_TURNS) messages.splice(0, messages.length - MAX_KEPT_TURNS);
   const allowed = reuse?.allowed ?? new Set<string>();
@@ -243,7 +244,7 @@ export async function runAgent(input: string, windowId: string | undefined) {
       const here = siteOfUrl(snap.url);
       if (here) allowed.add(here);
       const head = n === 1 ? `${!reuse ? "Task" : wasAsking ? "The user answers" : "Follow-up task from the user (the conversation above is context; the page may have changed since)"}: ${task}\n` : `Result of your last action: ${last}\n`;
-      messages.push({ role: "user", content: `${head}${filesNote()}\n${formatSnapshot(snap)}` });
+      messages.push({ role: "user", content: `${head}${filesNote()}\n${formatSnapshot(snap)}`, ...(n === 1 && images.length ? { images } : {}) });
       const reply = await chat(system, compact(messages), REPLY_TOKENS);
       if (!live()) return;
       messages.push({ role: "assistant", content: reply.slice(0, 4000) });

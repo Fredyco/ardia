@@ -1,5 +1,5 @@
 import { ardia, definePlugin, Box, Button, EmptyState, Form, Markdown, Text, WebView, useEffect, useState, type ViewProps } from "@ardia/plugin-sdk";
-import { agentState, answerConfirm, attachFiles, clearAgent, removeFiles, runAgent, stopAgent, watchAgent, type AgentLine, type AgentState } from "./agent";
+import { agentState, answerConfirm, attachFiles, clearAgent, clearHistory, removeFiles, runAgent, stopAgent, watchAgent, type AgentLine, type AgentState, type Finished } from "./agent";
 import { ask, type Page, type Picture, type Turn } from "./model";
 
 type Shown = Turn & { failed?: boolean; about?: string };
@@ -199,8 +199,11 @@ const takeDraft = () => {
   return text;
 };
 
+let showHistory = false;
+
 function startTask(task: string, windowId: string | undefined, images: Picture[]) {
   if ((!task.trim() && !images.length) || agentState().running) return;
+  showHistory = false;
   change({ round: chat.round + 1 });
   void runAgent(task, windowId, images);
 }
@@ -268,23 +271,44 @@ function Rating({ lines }: { lines: AgentLine[] }) {
   );
 }
 
+const whenText = (at: number) => new Date(at).toLocaleString();
+
+function History({ history }: { history: Finished[] }) {
+  return (
+    <Box background="raised" radius="m" padding="m" gap="m">
+      {history.length === 0 ? <Text size="small" tone="tertiary">Finished tasks show up here.</Text> : null}
+      {[...history].reverse().map((h) => (
+        <Box key={`${h.at}`} gap="xs">
+          <Text size="small" weight="medium" lines={3} selectable>{h.task}</Text>
+          <Markdown markdown={h.result} />
+          <Text size="caption" tone="tertiary">{whenText(h.at)}</Text>
+        </Box>
+      ))}
+      {history.length ? <Button title="Clear history" icon="trash" variant="plain" onPress={clearHistory} /> : null}
+    </Box>
+  );
+}
+
 function AgentPane({ windowId }: { windowId: string | undefined }) {
   const agent = useAgent();
   const waitingIndex = agent.confirming ? agent.lines.map((l) => l.kind).lastIndexOf("confirm") : -1;
   return (
     <Box grow gap="s">
       <Box scroll="end" gap="m" padding="s">
-        {agent.lines.length === 0 ? (
-          <EmptyState icon="cursorarrow" title="Give the Assistant a task" description="It works in the tab you are on after you allow it, asks before risky clicks, uploads, sign-in pages and unknown sites, and never types into password, card or code fields. Attach files (⌘A in a folder picks all) to have it upload them to a form, or paste images into the box to show it what you mean." />
+        {showHistory ? (
+          <History history={agent.history} />
+        ) : agent.lines.length === 0 ? (
+          <EmptyState icon="cursorarrow" title="Give the Assistant a task" description="It works in the tab you are on after you allow it, can open and switch to other tabs, remembers finished tasks in History, asks before risky clicks, uploads, sign-in pages and unknown sites, and never types into password, card or code fields. Attach files (⌘A in a folder picks all) to have it upload them to a form, or paste images into the box to show it what you mean." />
         ) : (
           agent.lines.map((line, index) => <AgentRow key={`${index}`} line={line} waiting={index === waitingIndex} />)
         )}
         {agent.running && !agent.confirming ? <Text size="small" tone="tertiary">Working…</Text> : null}
-        {!agent.running && agent.lines.some((l) => l.kind === "task") ? <Rating lines={agent.lines} /> : null}
+        {!showHistory && !agent.running && agent.lines.some((l) => l.kind === "task") ? <Rating lines={agent.lines} /> : null}
       </Box>
       <Box direction="row" gap="s" paddingX="s" wrap>
         {agent.running ? <Button title="Stop" icon="stop.fill" tone="destructive" variant="secondary" onPress={stopAgent} /> : null}
         <Button title="New task" icon="square.and.pencil" variant="plain" disabled={agent.running || (agent.lines.length === 0 && agent.files.length === 0)} onPress={clearAgent} />
+        <Button title={showHistory ? "Hide history" : `History (${agent.history.length})`} icon="clock" variant="plain" onPress={() => { showHistory = !showHistory; change({}); }} />
       </Box>
       <Box direction="row" align="center" gap="s" paddingX="s" wrap>
         <Button title={agent.files.length ? "Attach more" : "Attach files"} icon="paperclip" variant="secondary" disabled={agent.running || agent.attaching} onPress={() => void attachFiles()} />

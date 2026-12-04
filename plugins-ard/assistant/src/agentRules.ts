@@ -8,6 +8,7 @@ export type AgentAction =
   | { action: "scroll"; dir: "up" | "down" }
   | { action: "navigate"; url: string }
   | { action: "open_tabs"; urls: string[] }
+  | { action: "switch_tab"; tab: string }
   | { action: "back" }
   | { action: "wait"; ms: number }
   | { action: "upload"; ref: string; files: string[] }
@@ -30,6 +31,7 @@ Actions:
 {"action":"scroll","dir":"down"}                        scroll one screen down or up to see more elements
 {"action":"navigate","url":"https://..."}               open an address in this tab
 {"action":"open_tabs","urls":["https://..."]}          open up to 10 addresses in new background tabs; you keep working in this tab
+{"action":"switch_tab","tab":"t2"}                      move to another tab from the tab list and keep working there (the user allows it first)
 {"action":"back"}                                       go back one page
 {"action":"wait","ms":1500}                             wait for the page to finish something
 {"action":"upload","ref":"e12","files":["f1"]}          put files the user attached into the upload button or choose-file field e12
@@ -44,6 +46,8 @@ Rules:
 - Do not buy, pay, send, post or delete anything unless the task says so explicitly.
 - To upload, use "upload" on the page's upload button or choose-file field with ids from "Files the user attached". Never just click an upload button: the file dialog would wait for the user. With no attached file that fits, use "ask" so the user attaches it with the Attach button.
 - When the user wants pages opened in new tabs, use "open_tabs": collect the addresses first, then open them. Never say you cannot open tabs.
+- When the task needs another page, open it with "open_tabs" or pick it from the tab list, then use "switch_tab" to read or work in it. You can switch back the same way.
+- When the task points at an earlier result ("this", "it", "the list"), use the earlier tasks you are given instead of asking what it is.
 - If the same action fails twice, try another way or use "ask".
 - Write "thought", "answer" and "question" in the language of the user's task.`;
 
@@ -122,6 +126,12 @@ export function parseAction(reply: string): { thought: string; act: AgentAction 
       const given = Array.isArray(o.urls) ? o.urls : typeof o.urls === "string" ? [o.urls] : typeof o.url === "string" ? [o.url] : [];
       const urls = given.filter((u): u is string => typeof u === "string" && u.trim().length > 0 && u.length <= 2000).map((u) => u.trim()).slice(0, MAX_OPEN_TABS);
       if (urls.length) act = { action: "open_tabs", urls };
+      break;
+    }
+    case "switch_tab": {
+      const tab = str(o.tab ?? o.id, 10)?.trim() ?? "";
+      const short = /^t?\d{1,4}$/.test(tab) ? (tab.startsWith("t") ? tab : `t${tab}`) : "";
+      if (short) act = { action: "switch_tab", tab: short };
       break;
     }
     case "back":
@@ -251,6 +261,8 @@ export function describe(act: AgentAction, snap: PageSnapshot | null, fileName: 
       return `Open ${act.url.slice(0, 80)}`;
     case "open_tabs":
       return `Open ${act.urls.length} new ${act.urls.length === 1 ? "tab" : "tabs"}`;
+    case "switch_tab":
+      return `Switch to tab ${act.tab}`;
     case "back":
       return "Go back";
     case "wait":

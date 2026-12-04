@@ -85,7 +85,7 @@ jobs:
           pnpm --filter @ardia/browser typecheck
           git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:ard
           echo "pushed=true" >> "$GITHUB_OUTPUT"
-          gh workflow run ard-build.yml --ref ard -R "$GITHUB_REPOSITORY"
+          if git diff --name-only "$BASE" HEAD | grep -qv '^plugins-ard/'; then gh workflow run ard-build.yml --ref ard -R "$GITHUB_REPOSITORY"; else echo "only plugins changed; no app build"; fi
       - name: Result
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

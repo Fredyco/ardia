@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
   push:
     branches: [ard]
+    paths-ignore:
+      - "plugins-ard/**"
+      - ".github/workflows/ard-wishes.yml"
 
 permissions:
   contents: read
